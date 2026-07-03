@@ -1,0 +1,80 @@
+Generate pytest unit tests for the following Python LeetCode-style solution.
+
+Important requirements:
+- Only output executable Python test code.
+- Do not include markdown or explanation.
+- Import the source file using importlib.util and pathlib.
+- Instantiate Solution().
+- The tests MUST call the target function: spiralOrder
+- The tests MUST include real input/output assertions.
+- Do not only check that the function exists or is callable.
+- Try to cover the target lines: [14]
+
+Dataset: TestEval Behaviour 50
+Task Title: Spiral Matrix
+Target Function: spiralOrder
+
+Problem Description:
+Given an `m x n` `matrix`, return all elements of the `matrix` in spiral
+order.
+
+
+
+Sampled Condition Paths:
+[['Line 26: (j <= c2 and len(ans) < m * n)', 'Line 26: (j <= c2 and len(ans) < m * n)', 'Line 26: (j <= c2 and len(ans) < m * n)', 'Line 30: (i <= r2 - 1 and len(ans) < m * n)', 'Line 34: (j >= c1 and len(ans) < m * n)'], ['Line 34: (j >= c1 and len(ans) < m * n)', 'Line 38: (i >= r1 + 1 and len(ans) < m * n)', 'Line 24: (len(ans) < m * n)', 'Line 26: (j <= c2 and len(ans) < m * n)', 'Line 26: (j <= c2 and len(ans) < m * n)'], ['Line 26: (j <= c2 and len(ans) < m * n)', 'Line 30: (i <= r2 - 1 and len(ans) < m * n)', 'Line 34: (j >= c1 and len(ans) < m * n)', 'Line 34: (j >= c1 and len(ans) < m * n)', 'Line 34: (j >= c1 and len(ans) < m * n)'], ['Line 34: (j >= c1 and len(ans) < m * n)', 'Line 34: (j >= c1 and len(ans) < m * n)', 'Line 34: (j >= c1 and len(ans) < m * n)', 'Line 38: (i >= r1 + 1 and len(ans) < m * n)', 'Line 24: (len(ans) < m * n)']]
+
+Source File Path:
+selected_data/testeval_behavior_50/005_spiralOrder.py
+
+Source Code:
+import math
+import itertools
+import bisect
+import collections
+import string
+import heapq
+import functools
+import sortedcontainers
+from typing import List, Dict, Tuple, Iterator
+
+class Solution:
+  def spiralOrder(self, matrix: List[List[int]]) -> List[int]:
+    if not matrix:
+      return []
+
+    m = len(matrix)
+    n = len(matrix[0])
+    ans = []
+    r1 = 0
+    c1 = 0
+    r2 = m - 1
+    c2 = n - 1
+
+    while len(ans) < m * n:
+      j = c1
+      while j <= c2 and len(ans) < m * n:
+        ans.append(matrix[r1][j])
+        j += 1
+      i = r1 + 1
+      while i <= r2 - 1 and len(ans) < m * n:
+        ans.append(matrix[i][c2])
+        i += 1
+      j = c2
+      while j >= c1 and len(ans) < m * n:
+        ans.append(matrix[r2][j])
+        j -= 1
+      i = r2 - 1
+      while i >= r1 + 1 and len(ans) < m * n:
+        ans.append(matrix[i][c1])
+        i -= 1
+      r1 += 1
+      c1 += 1
+      r2 -= 1
+      c2 -= 1
+
+    return ans
+
+
+
+Prompt Mode: Baseline Prompting
+Generate pytest tests directly from the source code and problem description.

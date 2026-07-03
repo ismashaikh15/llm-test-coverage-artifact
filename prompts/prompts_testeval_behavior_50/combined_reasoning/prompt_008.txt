@@ -1,0 +1,77 @@
+Generate pytest unit tests for the following Python LeetCode-style solution.
+
+Important requirements:
+- Only output executable Python test code.
+- Do not include markdown or explanation.
+- Import the source file using importlib.util and pathlib.
+- Instantiate Solution().
+- The tests MUST call the target function: isInterleave
+- The tests MUST include real input/output assertions.
+- Do not only check that the function exists or is callable.
+- Try to cover the target lines: [16]
+
+Dataset: TestEval Behaviour 50
+Task Title: Interleaving String
+Target Function: isInterleave
+
+Problem Description:
+Given strings `s1`, `s2`, and `s3`, find whether `s3` is formed by an
+interleaving of `s1` and `s2`.
+
+An interleaving of two strings `s` and `t` is a configuration where `s` and
+`t` are divided into `n` and `m` substrings respectively, such that:
+
+* `s = s1 + s2 + ... + sn`
+* `t = t1 + t2 + ... + tm`
+* `|n - m| <= 1`
+* The interleaving is `s1 + t1 + s2 + t2 + s3 + t3 + ...` or `t1 + s1 + t2 + s2 + t3 + s3 + ...`
+
+Note: `a + b` is the concatenation of strings `a` and `b`.
+
+
+
+Sampled Condition Paths:
+[['Line 30: (j in range(1, n + 1))', 'Line 30: (j in range(1, n + 1))', 'Line 30: (j in range(1, n + 1))', 'Line 30: (j in range(1, n + 1))', 'Line 30: (j in range(1, n + 1))'], ['Line 19: (_ in range(m + 1))'], ['Line 26: (j in range(1, n + 1))', 'Line 29: (i in range(1, m + 1))', 'Line 30: (j in range(1, n + 1))', 'Line 30: (j in range(1, n + 1))', 'Line 30: (j in range(1, n + 1))']]
+
+Source File Path:
+selected_data/testeval_behavior_50/008_isInterleave.py
+
+Source Code:
+import math
+import itertools
+import bisect
+import collections
+import string
+import heapq
+import functools
+import sortedcontainers
+from typing import List, Dict, Tuple, Iterator
+
+class Solution:
+  def isInterleave(self, s1: str, s2: str, s3: str) -> bool:
+    m = len(s1)
+    n = len(s2)
+    if m + n != len(s3):
+      return False
+
+    dp=[]
+    for _ in range(m + 1):
+      dp.append([False] * (n + 1))
+    dp[0][0] = True
+
+    for i in range(1, m + 1):
+      dp[i][0] = dp[i - 1][0] and s1[i - 1] == s3[i - 1]
+
+    for j in range(1, n + 1):
+      dp[0][j] = dp[0][j - 1] and s2[j - 1] == s3[j - 1]
+
+    for i in range(1, m + 1):
+      for j in range(1, n + 1):
+        dp[i][j] = (dp[i - 1][j] and s1[i - 1] == s3[i + j - 1]) or (dp[i][j - 1] and s2[j - 1] == s3[i + j - 1])
+
+    return dp[m][n]
+
+
+
+Prompt Mode: Combined Reasoning
+Use both a behaviour-focused test plan and regression-sensitive reasoning. Generate tests that call the target function, check real outputs, and try to cover the target lines and sampled condition paths.

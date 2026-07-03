@@ -1,0 +1,81 @@
+Generate pytest unit tests for the following Python LeetCode-style solution.
+
+Important requirements:
+- Only output executable Python test code.
+- Do not include markdown or explanation.
+- Import the source file using importlib.util and pathlib.
+- Instantiate Solution().
+- The tests MUST call the target function: numBusesToDestination
+- The tests MUST include real input/output assertions.
+- Do not only check that the function exists or is callable.
+- Try to cover the target lines: [14, 31, 35]
+
+Dataset: TestEval Behaviour 50
+Task Title: Bus Routes
+Target Function: numBusesToDestination
+
+Problem Description:
+You are given an array `routes` representing bus routes where `routes[i]` is a
+bus route that the `ith` bus repeats forever.
+
+* For example, if `routes[0] = [1, 5, 7]`, this means that the `0th` bus travels in the sequence `1 -> 5 -> 7 -> 1 -> 5 -> 7 -> 1 -> ...` forever.
+
+You will start at the bus stop `source` (You are not on any bus initially),
+and you want to go to the bus stop `target`. You can travel between bus stops
+by buses only.
+
+Return the least number of buses you must take to travel from `source` to
+`target`. Return `-1` if it is not possible.
+
+
+
+Sampled Condition Paths:
+[['Line 20: (route in routes[i])', 'Line 20: (route in routes[i])', 'Line 26: (q)', 'Line 28: (_ in range(len(q)))', 'Line 29: (bus in graph[q.popleft()])'], ['Line 29: (bus in graph[q.popleft()])', 'Line 30: (bus in usedBuses)', 'Line 28: (_ in range(len(q)))', 'Line 29: (bus in graph[q.popleft()])', 'Line 30: (bus in usedBuses)'], ['Line 20: (route in routes[i])', 'Line 26: (q)', 'Line 28: (_ in range(len(q)))', 'Line 29: (bus in graph[q.popleft()])', 'Line 33: (nextRoute in routes[bus])'], ['Line 30: (bus in usedBuses)', 'Line 29: (bus in graph[q.popleft()])', 'Line 33: (nextRoute in routes[bus])', 'Line 33: (nextRoute in routes[bus])', 'Line 34: (nextRoute == target)']]
+
+Source File Path:
+selected_data/testeval_behavior_50/049_numBusesToDestination.py
+
+Source Code:
+import math
+import itertools
+import bisect
+import collections
+import string
+import heapq
+import functools
+import sortedcontainers
+from typing import List, Dict, Tuple, Iterator
+
+class Solution:
+  def numBusesToDestination(self, routes: List[List[int]], source: int, target: int) -> int:
+    if source == target:
+      return 0
+
+    graph = collections.defaultdict(list)
+    usedBuses = set()
+
+    for i in range(len(routes)):
+      for route in routes[i]:
+        graph[route].append(i)
+
+    ans = 0
+    q = collections.deque([source])
+
+    while q:
+      ans += 1
+      for _ in range(len(q)):
+        for bus in graph[q.popleft()]:
+          if bus in usedBuses:
+            continue
+          usedBuses.add(bus)
+          for nextRoute in routes[bus]:
+            if nextRoute == target:
+              return ans
+            q.append(nextRoute)
+
+    return -1
+
+
+
+Prompt Mode: Baseline Prompting
+Generate pytest tests directly from the source code and problem description.

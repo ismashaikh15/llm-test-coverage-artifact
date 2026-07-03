@@ -1,0 +1,101 @@
+Generate pytest unit tests for the following Python LeetCode-style solution.
+
+Important requirements:
+- Only output executable Python test code.
+- Do not include markdown or explanation.
+- Import the source file using importlib.util and pathlib.
+- Instantiate Solution().
+- The tests MUST call the target function: isValid
+- The tests MUST include real input/output assertions.
+- Do not only check that the function exists or is callable.
+- Try to cover the target lines: [14, 25, 27, 30, 39, 41, 42, 43, 44, 45, 46, 47, 48, 50, 51, 52, 53]
+
+Dataset: TestEval Behaviour 50
+Task Title: Tag Validator
+Target Function: isValid
+
+Problem Description:
+Given a string representing a code snippet, implement a tag validator to parse
+the code and return whether it is valid.
+
+A code snippet is valid if all the following rules hold:
+
+1. The code must be wrapped in a valid closed tag. Otherwise, the code is invalid.
+2. A closed tag (not necessarily valid) has exactly the following format : `<TAG_NAME>TAG_CONTENT</TAG_NAME>`. Among them, `<TAG_NAME>` is the start tag, and `</TAG_NAME>` is the end tag. The TAG_NAME in start and end tags should be the same. A closed tag is valid if and only if the TAG_NAME and TAG_CONTENT are valid.
+3. A valid `TAG_NAME` only contain upper-case letters, and has length in range [1,9]. Otherwise, the `TAG_NAME` is invalid.
+4. A valid `TAG_CONTENT` may contain other valid closed tags, cdata and any characters (see note1) EXCEPT unmatched `<`, unmatched start and end tag, and unmatched or closed tags with invalid TAG_NAME. Otherwise, the `TAG_CONTENT` is invalid.
+5. A start tag is unmatched if no end tag exists with the same TAG_NAME, and vice versa. However, you also need to consider the issue of unbalanced when tags are nested.
+6. A `<` is unmatched if you cannot find a subsequent `>`. And when you find a `<` or `</`, all the subsequent characters until the next `>` should be parsed as TAG_NAME (not necessarily valid).
+7. The cdata has the following format : `<![CDATA[CDATA_CONTENT]]>`. The range of `CDATA_CONTENT` is defined as the characters between `<![CDATA[` and the first subsequent `]]>`.
+8. `CDATA_CONTENT` may contain any characters. The function of cdata is to forbid the validator to parse `CDATA_CONTENT`, so even it has some characters that can be parsed as tag (no matter valid or invalid), you should treat it as regular characters.
+
+
+
+Sampled Condition Paths:
+[['Line 37: (i < len(code))', 'Line 37: (i < len(code))', 'Line 37: (i < len(code))', 'Line 37: (i < len(code))', 'Line 37: (i < len(code))'], ["Line 41: NOT (stack and code[i + 1] == '!')", "Line 45: NOT (code[i + 1] == '/')", 'Line 49: ', 'Line 37: (i < len(code))', 'Line 37: (i < len(code))', "Line 40: (code[i] == '<')", "Line 41: NOT (stack and code[i + 1] == '!')", "Line 45: (code[i + 1] == '/')"], ['Line 37: (i < len(code))', "Line 40: (code[i] == '<')", "Line 41: (stack and code[i + 1] == '!')", 'Line 37: (i < len(code))', 'Line 37: (i < len(code))']]
+
+Source File Path:
+selected_data/testeval_behavior_50/030_isValid.py
+
+Source Code:
+import math
+import itertools
+import bisect
+import collections
+import string
+import heapq
+import functools
+import sortedcontainers
+from typing import List, Dict, Tuple, Iterator
+
+class Solution:
+  def isValid(self, code: str) -> bool:
+    if code[0] != '<' or code[-1] != '>':
+      return False
+
+    containsTag = False
+    stack = []
+
+    def isValidCdata(s: str) -> bool:
+      return s.find('[CDATA[') == 0
+
+    def isValidTagName(tagName: str, isEndTag: bool) -> bool:
+      nonlocal containsTag
+      if not tagName or len(tagName) > 9:
+        return False
+      if any(not c.isupper() for c in tagName):
+        return False
+
+      if isEndTag:
+        return stack and stack.pop() == tagName
+
+      containsTag = True
+      stack.append(tagName)
+      return True
+
+    i = 0
+    while i < len(code):
+      if not stack and containsTag:
+        return False
+      if code[i] == '<':
+        if stack and code[i + 1] == '!':
+          closeIndex = code.find(']]>', i + 2)
+          if closeIndex == -1 or not isValidCdata(code[i + 2:closeIndex]):
+            return False
+        elif code[i + 1] == '/':
+          closeIndex = code.find('>', i + 2)
+          if closeIndex == -1 or not isValidTagName(code[i + 2:closeIndex], True):
+            return False
+        else:
+          closeIndex = code.find('>', i + 1)
+          if closeIndex == -1 or not isValidTagName(code[i + 1:closeIndex], False):
+            return False
+        i = closeIndex
+      i += 1
+
+    return not stack and containsTag
+
+
+
+Prompt Mode: Combined Reasoning
+Use both a behaviour-focused test plan and regression-sensitive reasoning. Generate tests that call the target function, check real outputs, and try to cover the target lines and sampled condition paths.

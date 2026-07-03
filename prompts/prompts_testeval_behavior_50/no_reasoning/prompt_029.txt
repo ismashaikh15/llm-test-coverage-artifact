@@ -1,0 +1,76 @@
+Generate pytest unit tests for the following Python LeetCode-style solution.
+
+Important requirements:
+- Only output executable Python test code.
+- Do not include markdown or explanation.
+- Import the source file using importlib.util and pathlib.
+- Instantiate Solution().
+- The tests MUST call the target function: findUnsortedSubarray
+- The tests MUST include real input/output assertions.
+- Do not only check that the function exists or is callable.
+- Try to cover the target lines: [19, 21, 27, 29, 33, 37]
+
+Dataset: TestEval Behaviour 50
+Task Title: Shortest Unsorted Continuous Subarray
+Target Function: findUnsortedSubarray
+
+Problem Description:
+Given an integer array `nums`, you need to find one continuous subarray such
+that if you only sort this subarray in non-decreasing order, then the whole
+array will be sorted in non-decreasing order.
+
+Return the shortest such subarray and output its length.
+
+
+
+Sampled Condition Paths:
+[['Line 20: (flag)', 'Line 17: (i in range(1, len(nums)))', 'Line 20: (flag)', 'Line 17: (i in range(1, len(nums)))', 'Line 18: (nums[i] < nums[i - 1])'], ['Line 31: (l in range(len(nums)))', 'Line 35: (r, num in reversed(list(enumerate(nums))))'], ['Line 25: (i in reversed(range(len(nums) - 1)))', 'Line 25: (i in reversed(range(len(nums) - 1)))', 'Line 31: (l in range(len(nums)))', 'Line 31: (l in range(len(nums)))', 'Line 31: (l in range(len(nums)))'], ['Line 31: (l in range(len(nums)))', 'Line 35: (r, num in reversed(list(enumerate(nums))))', 'Line 35: (r, num in reversed(list(enumerate(nums))))', 'Line 35: (r, num in reversed(list(enumerate(nums))))', 'Line 35: (r, num in reversed(list(enumerate(nums))))'], ['Line 18: (nums[i] < nums[i - 1])', 'Line 20: (flag)', 'Line 17: (i in range(1, len(nums)))', 'Line 20: (flag)', 'Line 25: (i in reversed(range(len(nums) - 1)))']]
+
+Source File Path:
+selected_data/testeval_behavior_50/029_findUnsortedSubarray.py
+
+Source Code:
+import math
+import itertools
+import bisect
+import collections
+import string
+import heapq
+import functools
+import sortedcontainers
+from typing import List, Dict, Tuple, Iterator
+
+class Solution:
+  def findUnsortedSubarray(self, nums: List[int]) -> int:
+    mini = math.inf
+    maxi = -math.inf
+    flag = False
+
+    for i in range(1, len(nums)):
+      if nums[i] < nums[i - 1]:
+        flag = True
+      if flag:
+        mini = min(mini, nums[i])
+
+    flag = False
+
+    for i in reversed(range(len(nums) - 1)):
+      if nums[i] > nums[i + 1]:
+        flag = True
+      if flag:
+        maxi = max(maxi, nums[i])
+
+    for l in range(len(nums)):
+      if nums[l] > mini:
+        break
+
+    for r, num in reversed(list(enumerate(nums))):
+      if num < maxi:
+        break
+
+    return 0 if l >= r else r - l + 1
+
+
+
+Prompt Mode: Baseline Prompting
+Generate pytest tests directly from the source code and problem description.

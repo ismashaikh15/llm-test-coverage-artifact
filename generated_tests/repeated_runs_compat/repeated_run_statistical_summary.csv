@@ -1,0 +1,5 @@
+mode,runs,mean_coverage,median_coverage,std_coverage,min_coverage,max_coverage,ci95_lower,ci95_upper
+combined_reasoning,5,93.22,93.66,0.98,91.46,93.66,92.36,94.08
+commit_reasoning,5,91.46,92.29,1.14,90.08,92.29,90.46,92.46
+llm_reasoning,5,90.47,90.91,0.98,88.71,90.91,89.61,91.33
+no_reasoning,5,83.31,84.3,2.22,79.34,84.3,81.36,85.25

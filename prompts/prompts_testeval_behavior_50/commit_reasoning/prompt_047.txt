@@ -1,0 +1,71 @@
+Generate pytest unit tests for the following Python LeetCode-style solution.
+
+Important requirements:
+- Only output executable Python test code.
+- Do not include markdown or explanation.
+- Import the source file using importlib.util and pathlib.
+- Instantiate Solution().
+- The tests MUST call the target function: validTicTacToe
+- The tests MUST include real input/output assertions.
+- Do not only check that the function exists or is callable.
+- Try to cover the target lines: [20, 22]
+
+Dataset: TestEval Behaviour 50
+Task Title: Valid Tic-Tac-Toe State
+Target Function: validTicTacToe
+
+Problem Description:
+Given a Tic-Tac-Toe board as a string array `board`, return `true` if and only
+if it is possible to reach this board position during the course of a valid
+tic-tac-toe game.
+
+The board is a `3 x 3` array that consists of characters `' '`, `'X'`, and
+`'O'`. The `' '` character represents an empty square.
+
+Here are the rules of Tic-Tac-Toe:
+
+* Players take turns placing characters into empty squares `' '`.
+* The first player always places `'X'` characters, while the second player always places `'O'` characters.
+* `'X'` and `'O'` characters are always placed into empty squares, never filled ones.
+* The game ends when there are three of the same (non-empty) character filling any row, column, or diagonal.
+* The game also ends if all squares are non-empty.
+* No more moves can be played if the game is over.
+
+
+
+Sampled Condition Paths:
+[['Line 19: (countX < countO or countX - countO > 1)'], []]
+
+Source File Path:
+selected_data/testeval_behavior_50/047_validTicTacToe.py
+
+Source Code:
+import math
+import itertools
+import bisect
+import collections
+import string
+import heapq
+import functools
+import sortedcontainers
+from typing import List, Dict, Tuple, Iterator
+
+class Solution:
+  def validTicTacToe(self, board: List[str]) -> bool:
+    def isWin(c: str) -> bool:
+      return any(row.count(c) == 3 for row in board) or any(row.count(c) == 3 for row in list(zip(*board))) or all(board[i][i] == c for i in range(3)) or all(board[i][2 - i] == c for i in range(3))
+
+    countX = sum(row.count('X') for row in board)
+    countO = sum(row.count('O') for row in board)
+
+    if countX < countO or countX - countO > 1:
+      return False
+    if isWin('X') and countX == countO or isWin('O') and countX != countO:
+      return False
+
+    return True
+
+
+
+Prompt Mode: Commit-Level Reasoning
+Treat the target lines and sampled condition paths as regression-sensitive code areas. Generate tests that specifically exercise these lines and branches, as if a developer commit changed this logic.

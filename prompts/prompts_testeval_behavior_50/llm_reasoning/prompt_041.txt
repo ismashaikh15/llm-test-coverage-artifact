@@ -1,0 +1,76 @@
+Generate pytest unit tests for the following Python LeetCode-style solution.
+
+Important requirements:
+- Only output executable Python test code.
+- Do not include markdown or explanation.
+- Import the source file using importlib.util and pathlib.
+- Instantiate Solution().
+- The tests MUST call the target function: networkDelayTime
+- The tests MUST include real input/output assertions.
+- Do not only check that the function exists or is callable.
+- Try to cover the target lines: [29, 32, 33]
+
+Dataset: TestEval Behaviour 50
+Task Title: Network Delay Time
+Target Function: networkDelayTime
+
+Problem Description:
+You are given a network of `n` nodes, labeled from `1` to `n`. You are also
+given `times`, a list of travel times as directed edges `times[i] = (ui, vi,
+wi)`, where `ui` is the source node, `vi` is the target node, and `wi` is the
+time it takes for a signal to travel from source to target.
+
+We will send a signal from a given node `k`. Return the minimum time it takes
+for all the `n` nodes to receive the signal. If it is impossible for all the
+`n` nodes to receive the signal, return `-1`.
+
+
+
+Sampled Condition Paths:
+[['Line 26: (minHeap)', 'Line 30: (v, w in graph[u])', 'Line 31: (d + w < dist[v])', 'Line 30: (v, w in graph[u])', 'Line 31: (d + w < dist[v])'], ['Line 30: (v, w in graph[u])', 'Line 31: (d + w < dist[v])', 'Line 30: (v, w in graph[u])', 'Line 31: (d + w < dist[v])', 'Line 26: (minHeap)'], ['Line 15: (u, v, w in times)', 'Line 26: (minHeap)', 'Line 30: (v, w in graph[u])', 'Line 31: (d + w < dist[v])', 'Line 26: (minHeap)'], ['Line 15: (u, v, w in times)', 'Line 26: (minHeap)']]
+
+Source File Path:
+selected_data/testeval_behavior_50/041_networkDelayTime.py
+
+Source Code:
+import math
+import itertools
+import bisect
+import collections
+import string
+import heapq
+import functools
+import sortedcontainers
+from typing import List, Dict, Tuple, Iterator
+
+class Solution:
+  def networkDelayTime(self, times: List[List[int]], n: int, k: int) -> int:
+    graph = [[] for _ in range(n)]
+
+    for u, v, w in times:
+      graph[u - 1].append((v - 1, w))
+
+    return self._dijkstra(graph, k - 1)
+
+  def _dijkstra(self, graph: List[List[Tuple[int, int]]], src: int) -> int:
+    dist = [math.inf] * len(graph)
+
+    dist[src] = 0
+    minHeap = [(dist[src], src)]
+
+    while minHeap:
+      d, u = heapq.heappop(minHeap)
+      if d > dist[u]:
+        continue
+      for v, w in graph[u]:
+        if d + w < dist[v]:
+          dist[v] = d + w
+          heapq.heappush(minHeap, (dist[v], v))
+
+    maxDist = max(dist)
+    return maxDist if maxDist != math.inf else -1
+
+
+
+Prompt Mode: LLM-Generated Test Plan
+Before writing tests, use the problem description and source code to identify behaviours, edge cases, and boundary cases that should be tested. Then output only the final pytest code.

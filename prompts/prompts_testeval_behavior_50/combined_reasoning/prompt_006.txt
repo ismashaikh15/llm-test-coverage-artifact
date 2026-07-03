@@ -1,0 +1,96 @@
+Generate pytest unit tests for the following Python LeetCode-style solution.
+
+Important requirements:
+- Only output executable Python test code.
+- Do not include markdown or explanation.
+- Import the source file using importlib.util and pathlib.
+- Instantiate Solution().
+- The tests MUST call the target function: isNumber
+- The tests MUST include real input/output assertions.
+- Do not only check that the function exists or is callable.
+- Try to cover the target lines: [15, 23, 24, 25, 27, 28, 29, 30, 32, 33, 34, 36, 37, 38]
+
+Dataset: TestEval Behaviour 50
+Task Title: Valid Number
+Target Function: isNumber
+
+Problem Description:
+A valid number can be split up into these components (in order):
+
+1. A decimal number or an integer.
+2. (Optional) An `'e'` or `'E'`, followed by an integer.
+
+A decimal number can be split up into these components (in order):
+
+1. (Optional) A sign character (either `'+'` or `'-'`).
+2. One of the following formats: 
+1. One or more digits, followed by a dot `'.'`.
+2. One or more digits, followed by a dot `'.'`, followed by one or more digits.
+3. A dot `'.'`, followed by one or more digits.
+
+An integer can be split up into these components (in order):
+
+1. (Optional) A sign character (either `'+'` or `'-'`).
+2. One or more digits.
+
+For example, all the following are valid numbers: `["2", "0089", "-0.1",
+"+3.14", "4.", "-.9", "2e10", "-90E3", "3e+7", "+6e-1", "53.5e93",
+"-123.456e789"]`, while the following are not valid numbers: `["abc", "1a",
+"1e", "e3", "99e2.5", "--6", "-+3", "95a54e53"]`.
+
+Given a string `s`, return `true` if `s` is a valid number.
+
+
+
+Sampled Condition Paths:
+[['Line 21: (i, c in enumerate(s))', "Line 22: NOT (c == '.')", "Line 26: NOT (c == 'e' or c == 'E')", "Line 31: NOT (c in '+-')", 'Line 35: '], ['Line 21: (i, c in enumerate(s))', "Line 22: NOT (c == '.')", "Line 26: (c == 'e' or c == 'E')", 'Line 27: (seenE or not seenNum)'], ['Line 21: (i, c in enumerate(s))', "Line 22: (c == '.')"]]
+
+Source File Path:
+selected_data/testeval_behavior_50/006_isNumber.py
+
+Source Code:
+import math
+import itertools
+import bisect
+import collections
+import string
+import heapq
+import functools
+import sortedcontainers
+from typing import List, Dict, Tuple, Iterator
+
+class Solution:
+  def isNumber(self, s: str) -> bool:
+    s = s.strip()
+    if not s:
+      return False
+
+    seenNum = False
+    seenDot = False
+    seenE = False
+
+    for i, c in enumerate(s):
+      if c == '.':
+        if seenDot or seenE:
+          return False
+        seenDot = True
+      elif c == 'e' or c == 'E':
+        if seenE or not seenNum:
+          return False
+        seenE = True
+        seenNum = False
+      elif c in '+-':
+        if i > 0 and s[i - 1] not in 'eE':
+          return False
+        seenNum = False
+      else:
+        if not c.isdigit():
+          return False
+        seenNum = True
+
+    return seenNum
+
+
+
+Prompt Mode: Combined Reasoning
+Use both a behaviour-focused test plan and regression-sensitive reasoning. Generate tests that call the target function, check real outputs, and try to cover the target lines and sampled condition paths.

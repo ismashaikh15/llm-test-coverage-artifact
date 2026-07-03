@@ -1,0 +1,74 @@
+Generate pytest unit tests for the following Python LeetCode-style solution.
+
+Important requirements:
+- Only output executable Python test code.
+- Do not include markdown or explanation.
+- Import the source file using importlib.util and pathlib.
+- Instantiate Solution().
+- The tests MUST call the target function: updateMatrix
+- The tests MUST include real input/output assertions.
+- Do not only check that the function exists or is callable.
+- Try to cover the target lines: [22, 23, 31, 33]
+
+Dataset: TestEval Behaviour 50
+Task Title: 01 Matrix
+Target Function: updateMatrix
+
+Problem Description:
+Given an `m x n` binary matrix `mat`, return the distance of the nearest `0`
+for each cell.
+
+The distance between two adjacent cells is `1`.
+
+
+
+Sampled Condition Paths:
+[['Line 32: (seen[x][y])', 'Line 25: (q)', 'Line 27: (dx, dy in dirs)', 'Line 32: (seen[x][y])', 'Line 27: (dx, dy in dirs)'], ['Line 30: (x < 0 or x == m or y < 0 or y == n)', 'Line 25: (q)', 'Line 27: (dx, dy in dirs)', 'Line 32: (seen[x][y])', 'Line 27: (dx, dy in dirs)'], ['Line 32: (seen[x][y])', 'Line 27: (dx, dy in dirs)', 'Line 32: (seen[x][y])', 'Line 27: (dx, dy in dirs)', 'Line 30: (x < 0 or x == m or y < 0 or y == n)'], ['Line 32: (seen[x][y])', 'Line 27: (dx, dy in dirs)', 'Line 32: (seen[x][y])', 'Line 25: (q)', 'Line 27: (dx, dy in dirs)']]
+
+Source File Path:
+selected_data/testeval_behavior_50/027_updateMatrix.py
+
+Source Code:
+import math
+import itertools
+import bisect
+import collections
+import string
+import heapq
+import functools
+import sortedcontainers
+from typing import List, Dict, Tuple, Iterator
+
+class Solution:
+  def updateMatrix(self, mat: List[List[int]]) -> List[List[int]]:
+    dirs = ((0, 1), (1, 0), (0, -1), (-1, 0))
+    m = len(mat)
+    n = len(mat[0])
+    q = collections.deque()
+    seen = [[False] * n for _ in range(m)]
+
+    for i in range(m):
+      for j in range(n):
+        if mat[i][j] == 0:
+          q.append((i, j))
+          seen[i][j] = True
+
+    while q:
+      i, j = q.popleft()
+      for dx, dy in dirs:
+        x = i + dx
+        y = j + dy
+        if x < 0 or x == m or y < 0 or y == n:
+          continue
+        if seen[x][y]:
+          continue
+        mat[x][y] = mat[i][j] + 1
+        q.append((x, y))
+        seen[x][y] = True
+
+    return mat
+
+
+
+Prompt Mode: LLM-Generated Test Plan
+Before writing tests, use the problem description and source code to identify behaviours, edge cases, and boundary cases that should be tested. Then output only the final pytest code.

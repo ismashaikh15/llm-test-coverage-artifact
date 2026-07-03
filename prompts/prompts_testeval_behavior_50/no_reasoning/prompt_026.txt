@@ -1,0 +1,61 @@
+Generate pytest unit tests for the following Python LeetCode-style solution.
+
+Important requirements:
+- Only output executable Python test code.
+- Do not include markdown or explanation.
+- Import the source file using importlib.util and pathlib.
+- Instantiate Solution().
+- The tests MUST call the target function: findLongestWord
+- The tests MUST include real input/output assertions.
+- Do not only check that the function exists or is callable.
+- Try to cover the target lines: [19, 21, 22]
+
+Dataset: TestEval Behaviour 50
+Task Title: Longest Word in Dictionary through Deleting
+Target Function: findLongestWord
+
+Problem Description:
+Given a string `s` and a string array `dictionary`, return the longest string
+in the dictionary that can be formed by deleting some of the given string
+characters. If there is more than one possible result, return the longest word
+with the smallest lexicographical order. If there is no possible result,
+return the empty string.
+
+
+
+Sampled Condition Paths:
+[['Line 17: (c in s)', 'Line 17: (c in s)', 'Line 17: (c in s)', 'Line 17: (c in s)', 'Line 17: (c in s)'], ['Line 17: (c in s)', 'Line 17: (c in s)', 'Line 15: (word in d)', 'Line 17: (c in s)', 'Line 17: (c in s)'], ['Line 17: (c in s)', 'Line 17: (c in s)', 'Line 17: (c in s)', 'Line 20: (i == len(word))', 'Line 21: (len(word) > len(ans) or len(word) == len(ans) and word < ans)'], ['Line 17: (c in s)', 'Line 18: (i < len(word) and c == word[i])', 'Line 17: (c in s)', 'Line 18: (i < len(word) and c == word[i])', 'Line 17: (c in s)']]
+
+Source File Path:
+selected_data/testeval_behavior_50/026_findLongestWord.py
+
+Source Code:
+import math
+import itertools
+import bisect
+import collections
+import string
+import heapq
+import functools
+import sortedcontainers
+from typing import List, Dict, Tuple, Iterator
+
+class Solution:
+  def findLongestWord(self, s: str, d: List[str]) -> str:
+    ans = ''
+
+    for word in d:
+      i = 0
+      for c in s:
+        if i < len(word) and c == word[i]:
+          i += 1
+      if i == len(word):
+        if len(word) > len(ans) or len(word) == len(ans) and word < ans:
+          ans = word
+
+    return ans
+
+
+
+Prompt Mode: Baseline Prompting
+Generate pytest tests directly from the source code and problem description.

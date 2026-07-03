@@ -1,0 +1,83 @@
+Generate pytest unit tests for the following Python LeetCode-style solution.
+
+Important requirements:
+- Only output executable Python test code.
+- Do not include markdown or explanation.
+- Import the source file using importlib.util and pathlib.
+- Instantiate Solution().
+- The tests MUST call the target function: trapRainWater
+- The tests MUST include real input/output assertions.
+- Do not only check that the function exists or is callable.
+- Try to cover the target lines: [38, 40, 42, 43, 45]
+
+Dataset: TestEval Behaviour 50
+Task Title: Trapping Rain Water II
+Target Function: trapRainWater
+
+Problem Description:
+Given an `m x n` integer matrix `heightMap` representing the height of each
+unit cell in a 2D elevation map, return the volume of water it can trap after
+raining.
+
+
+
+Sampled Condition Paths:
+[['Line 34: (dx, dy in dirs)', 'Line 41: NOT (heightMap[x][y] < h)', 'Line 44: ', 'Line 34: (dx, dy in dirs)', 'Line 39: ((x, y) in seen)', 'Line 34: (dx, dy in dirs)'], ['Line 34: (dx, dy in dirs)', 'Line 39: ((x, y) in seen)', 'Line 34: (dx, dy in dirs)', 'Line 37: (x < 0 or x == m or y < 0 or y == n)', 'Line 32: (minHeap)'], ['Line 39: ((x, y) in seen)', 'Line 34: (dx, dy in dirs)', 'Line 39: ((x, y) in seen)', 'Line 34: (dx, dy in dirs)', 'Line 39: ((x, y) in seen)'], ['Line 32: (minHeap)', 'Line 34: (dx, dy in dirs)', 'Line 37: (x < 0 or x == m or y < 0 or y == n)', 'Line 34: (dx, dy in dirs)', 'Line 39: ((x, y) in seen)']]
+
+Source File Path:
+selected_data/testeval_behavior_50/021_trapRainWater.py
+
+Source Code:
+import math
+import itertools
+import bisect
+import collections
+import string
+import heapq
+import functools
+import sortedcontainers
+from typing import List, Dict, Tuple, Iterator
+
+class Solution:
+  def trapRainWater(self, heightMap: List[List[int]]) -> int:
+    dirs = ((0, 1), (1, 0), (0, -1), (-1, 0))
+    m = len(heightMap)
+    n = len(heightMap[0])
+    ans = 0
+    minHeap = []
+    seen = set()
+
+    for i in range(m):
+      heapq.heappush(minHeap, (heightMap[i][0], i, 0))
+      heapq.heappush(minHeap, (heightMap[i][n - 1], i, n - 1))
+      seen.add((i, 0))
+      seen.add((i, n - 1))
+
+    for j in range(1, n - 1):
+      heapq.heappush(minHeap, (heightMap[0][j], 0, j))
+      heapq.heappush(minHeap, (heightMap[m - 1][j], m - 1, j))
+      seen.add((0, j))
+      seen.add((m - 1, j))
+
+    while minHeap:
+      h, i, j = heapq.heappop(minHeap)
+      for dx, dy in dirs:
+        x = i + dx
+        y = j + dy
+        if x < 0 or x == m or y < 0 or y == n:
+          continue
+        if (x, y) in seen:
+          continue
+        if heightMap[x][y] < h:
+          ans += h - heightMap[x][y]
+          heapq.heappush(minHeap, (h, x, y))
+        else:
+          heapq.heappush(minHeap, (heightMap[x][y], x, y))
+        seen.add((x, y))
+
+    return ans
+
+
+
+Prompt Mode: Baseline Prompting
+Generate pytest tests directly from the source code and problem description.

@@ -1,0 +1,83 @@
+Generate pytest unit tests for the following Python LeetCode-style solution.
+
+Important requirements:
+- Only output executable Python test code.
+- Do not include markdown or explanation.
+- Import the source file using importlib.util and pathlib.
+- Instantiate Solution().
+- The tests MUST call the target function: countPalindromicSubsequences
+- The tests MUST include real input/output assertions.
+- Do not only check that the function exists or is callable.
+- Try to cover the target lines: [24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 35, 37]
+
+Dataset: TestEval Behaviour 50
+Task Title: Count Different Palindromic Subsequences
+Target Function: countPalindromicSubsequences
+
+Problem Description:
+Given a string s, return the number of different non-empty palindromic
+subsequences in `s`. Since the answer may be very large, return it modulo `109
++ 7`.
+
+A subsequence of a string is obtained by deleting zero or more characters from
+the string.
+
+A sequence is palindromic if it is equal to the sequence reversed.
+
+Two sequences `a1, a2, ...` and `b1, b2, ...` are different if there is some
+`i` for which `ai != bi`.
+
+
+
+Sampled Condition Paths:
+[['Line 17: (i in range(n))', 'Line 17: (i in range(n))', 'Line 17: (i in range(n))', 'Line 20: (d in range(1, n))', 'Line 21: (i in range(n - d))'], ['Line 30: (lo > hi)', 'Line 21: (i in range(n - d))', 'Line 23: NOT (s[i] == s[j])', 'Line 36: ', 'Line 20: (d in range(1, n))', 'Line 21: (i in range(n - d))'], ['Line 21: (i in range(n - d))', 'Line 23: NOT (s[i] == s[j])', 'Line 36: ', 'Line 21: (i in range(n - d))', 'Line 23: NOT (s[i] == s[j])', 'Line 36: ', 'Line 21: (i in range(n - d))'], ['Line 26: (lo <= hi and s[lo] != s[i])', 'Line 26: (lo <= hi and s[lo] != s[i])', 'Line 28: (lo <= hi and s[hi] != s[i])', 'Line 28: (lo <= hi and s[hi] != s[i])', 'Line 28: (lo <= hi and s[hi] != s[i])']]
+
+Source File Path:
+selected_data/testeval_behavior_50/039_countPalindromicSubsequences.py
+
+Source Code:
+import math
+import itertools
+import bisect
+import collections
+import string
+import heapq
+import functools
+import sortedcontainers
+from typing import List, Dict, Tuple, Iterator
+
+class Solution:
+  def countPalindromicSubsequences(self, s: str) -> int:
+    kMod = 1_000_000_007
+    n = len(s)
+    dp = [[0] * n for _ in range(n)]
+
+    for i in range(n):
+      dp[i][i] = 1
+
+    for d in range(1, n):
+      for i in range(n - d):
+        j = i + d
+        if s[i] == s[j]:
+          lo = i + 1
+          hi = j - 1
+          while lo <= hi and s[lo] != s[i]:
+            lo += 1
+          while lo <= hi and s[hi] != s[i]:
+            hi -= 1
+          if lo > hi:
+            dp[i][j] = dp[i + 1][j - 1] * 2 + 2
+          elif lo == hi:
+            dp[i][j] = dp[i + 1][j - 1] * 2 + 1
+          else:
+            dp[i][j] = dp[i + 1][j - 1] * 2 - dp[lo + 1][hi - 1]
+        else:
+          dp[i][j] = dp[i][j - 1] + dp[i + 1][j] - dp[i + 1][j - 1]
+        dp[i][j] = (dp[i][j] + kMod) % kMod
+
+    return dp[0][n - 1]
+
+
+
+Prompt Mode: Baseline Prompting
+Generate pytest tests directly from the source code and problem description.

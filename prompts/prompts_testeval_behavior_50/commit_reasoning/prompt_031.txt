@@ -1,0 +1,81 @@
+Generate pytest unit tests for the following Python LeetCode-style solution.
+
+Important requirements:
+- Only output executable Python test code.
+- Do not include markdown or explanation.
+- Import the source file using importlib.util and pathlib.
+- Instantiate Solution().
+- The tests MUST call the target function: replaceWords
+- The tests MUST include real input/output assertions.
+- Do not only check that the function exists or is callable.
+- Try to cover the target lines: [19, 27, 29]
+
+Dataset: TestEval Behaviour 50
+Task Title: Replace Words
+Target Function: replaceWords
+
+Problem Description:
+In English, we have a concept called root, which can be followed by some other
+word to form another longer word - let's call this word successor. For
+example, when the root `"help"` is followed by the successor word `"ful"`, we
+can form a new word `"helpful"`.
+
+Given a `dictionary` consisting of many roots and a `sentence` consisting of
+words separated by spaces, replace all the successors in the sentence with the
+root forming it. If a successor can be replaced by more than one root, replace
+it with the root that has the shortest length.
+
+Return the `sentence` after the replacement.
+
+
+
+Sampled Condition Paths:
+[['Line 25: (c in word)', "Line 26: ('word' in node)", 'Line 25: (c in word)', 'Line 25: (c in word)', 'Line 28: (c not in node)'], ['Line 18: (c not in node)', 'Line 17: (c in word)', 'Line 18: (c not in node)', 'Line 17: (c in word)', 'Line 18: (c not in node)'], ['Line 34: (word in dictionary)', 'Line 17: (c in word)', 'Line 18: (c not in node)', 'Line 34: (word in dictionary)', 'Line 17: (c in word)'], ['Line 25: (c in word)', "Line 26: ('word' in node)", 'Line 25: (c in word)', 'Line 25: (c in word)', "Line 26: ('word' in node)"]]
+
+Source File Path:
+selected_data/testeval_behavior_50/031_replaceWords.py
+
+Source Code:
+import math
+import itertools
+import bisect
+import collections
+import string
+import heapq
+import functools
+import sortedcontainers
+from typing import List, Dict, Tuple, Iterator
+
+class Solution:
+  def __init__(self):
+    self.root = {}
+
+  def insert(self, word: str) -> None:
+    node = self.root
+    for c in word:
+      if c not in node:
+        node[c] = {}
+      node = node[c]
+    node['word'] = word
+
+  def search(self, word: str) -> str:
+    node = self.root
+    for c in word:
+      if 'word' in node:
+        return node['word']
+      if c not in node:
+        return word
+      node = node[c]
+    return word
+
+  def replaceWords(self, dictionary: List[str], sentence: str) -> str:
+    for word in dictionary:
+      self.insert(word)
+
+    words = sentence.split(' ')
+    return ' '.join([self.search(word) for word in words])
+
+
+
+Prompt Mode: Commit-Level Reasoning
+Treat the target lines and sampled condition paths as regression-sensitive code areas. Generate tests that specifically exercise these lines and branches, as if a developer commit changed this logic.

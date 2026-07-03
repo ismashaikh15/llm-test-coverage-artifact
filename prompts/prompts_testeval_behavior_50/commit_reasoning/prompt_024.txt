@@ -1,0 +1,77 @@
+Generate pytest unit tests for the following Python LeetCode-style solution.
+
+Important requirements:
+- Only output executable Python test code.
+- Do not include markdown or explanation.
+- Import the source file using importlib.util and pathlib.
+- Instantiate Solution().
+- The tests MUST call the target function: originalDigits
+- The tests MUST include real input/output assertions.
+- Do not only check that the function exists or is callable.
+- Try to cover the target lines: [17, 19, 21, 23, 25, 27, 29, 31, 33, 35]
+
+Dataset: TestEval Behaviour 50
+Task Title: Reconstruct Original Digits from English
+Target Function: originalDigits
+
+Problem Description:
+Given a string `s` containing an out-of-order English representation of digits
+`0-9`, return the digits in ascending order.
+
+
+
+Sampled Condition Paths:
+[['Line 15: (c in s)', "Line 26: (c == 'f')", 'Line 15: (c in s)', "Line 24: (c == 'u')", 'Line 15: (c in s)'], ['Line 15: (c in s)', "Line 18: (c == 'o')", 'Line 15: (c in s)', "Line 16: (c == 'z')", 'Line 15: (c in s)'], ["Line 34: (c == 'i')", 'Line 15: (c in s)', 'Line 15: (c in s)', "Line 26: (c == 'f')", 'Line 15: (c in s)'], ["Line 18: (c == 'o')", 'Line 15: (c in s)', "Line 20: (c == 'w')", 'Line 15: (c in s)', "Line 18: (c == 'o')"]]
+
+Source File Path:
+selected_data/testeval_behavior_50/024_originalDigits.py
+
+Source Code:
+import math
+import itertools
+import bisect
+import collections
+import string
+import heapq
+import functools
+import sortedcontainers
+from typing import List, Dict, Tuple, Iterator
+
+class Solution:
+  def originalDigits(self, s: str) -> str:
+    count = [0] * 10
+
+    for c in s:
+      if c == 'z':
+        count[0] += 1
+      if c == 'o':
+        count[1] += 1
+      if c == 'w':
+        count[2] += 1
+      if c == 'h':
+        count[3] += 1
+      if c == 'u':
+        count[4] += 1
+      if c == 'f':
+        count[5] += 1
+      if c == 'x':
+        count[6] += 1
+      if c == 's':
+        count[7] += 1
+      if c == 'g':
+        count[8] += 1
+      if c == 'i':
+        count[9] += 1
+
+    count[1] -= count[0] + count[2] + count[4]
+    count[3] -= count[8]
+    count[5] -= count[4]
+    count[7] -= count[6]
+    count[9] -= count[5] + count[6] + count[8]
+
+    return ''.join(chr(i + ord('0')) for i, c in enumerate(count) for j in range(c))
+
+
+
+Prompt Mode: Commit-Level Reasoning
+Treat the target lines and sampled condition paths as regression-sensitive code areas. Generate tests that specifically exercise these lines and branches, as if a developer commit changed this logic.

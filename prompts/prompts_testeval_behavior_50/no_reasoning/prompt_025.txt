@@ -1,0 +1,91 @@
+Generate pytest unit tests for the following Python LeetCode-style solution.
+
+Important requirements:
+- Only output executable Python test code.
+- Do not include markdown or explanation.
+- Import the source file using importlib.util and pathlib.
+- Instantiate Solution().
+- The tests MUST call the target function: circularArrayLoop
+- The tests MUST include real input/output assertions.
+- Do not only check that the function exists or is callable.
+- Try to cover the target lines: [17, 21, 27, 28, 29]
+
+Dataset: TestEval Behaviour 50
+Task Title: Circular Array Loop
+Target Function: circularArrayLoop
+
+Problem Description:
+You are playing a game involving a circular array of non-zero integers `nums`.
+Each `nums[i]` denotes the number of indices forward/backward you must move if
+you are located at index `i`:
+
+* If `nums[i]` is positive, move `nums[i]` steps forward, and
+* If `nums[i]` is negative, move `nums[i]` steps backward.
+
+Since the array is circular, you may assume that moving forward from the last
+element puts you on the first element, and moving backwards from the first
+element puts you on the last element.
+
+A cycle in the array consists of a sequence of indices `seq` of length `k`
+where:
+
+* Following the movement rules above results in the repeating index sequence `seq[0] -> seq[1] -> ... -> seq[k - 1] -> seq[0] -> ...`
+* Every `nums[seq[j]]` is either all positive or all negative.
+* `k > 1`
+
+Return `true` if there is a cycle in `nums`, or `false` otherwise.
+
+
+
+Sampled Condition Paths:
+[['Line 26: (slow == fast)', 'Line 27: (slow == advance(slow))', 'Line 35: (sign * nums[slow] > 0)', 'Line 19: (i, num in enumerate(nums))', 'Line 25: (num * nums[fast] > 0 and num * nums[advance(fast)] > 0)'], ['Line 35: (sign * nums[slow] > 0)', 'Line 19: (i, num in enumerate(nums))', 'Line 35: (sign * nums[slow] > 0)', 'Line 19: (i, num in enumerate(nums))', 'Line 25: (num * nums[fast] > 0 and num * nums[advance(fast)] > 0)'], ['Line 19: (i, num in enumerate(nums))', 'Line 25: (num * nums[fast] > 0 and num * nums[advance(fast)] > 0)', 'Line 25: (num * nums[fast] > 0 and num * nums[advance(fast)] > 0)', 'Line 25: (num * nums[fast] > 0 and num * nums[advance(fast)] > 0)', 'Line 26: (slow == fast)'], ['Line 35: (sign * nums[slow] > 0)', 'Line 19: (i, num in enumerate(nums))', 'Line 35: (sign * nums[slow] > 0)', 'Line 19: (i, num in enumerate(nums))', 'Line 35: (sign * nums[slow] > 0)']]
+
+Source File Path:
+selected_data/testeval_behavior_50/025_circularArrayLoop.py
+
+Source Code:
+import math
+import itertools
+import bisect
+import collections
+import string
+import heapq
+import functools
+import sortedcontainers
+from typing import List, Dict, Tuple, Iterator
+
+class Solution:
+  def circularArrayLoop(self, nums: List[int]) -> bool:
+    def advance(i: int) -> int:
+      return (i + nums[i]) % len(nums)
+
+    if len(nums) < 2:
+      return False
+
+    for i, num in enumerate(nums):
+      if num == 0:
+        continue
+
+      slow = i
+      fast = advance(slow)
+      while num * nums[fast] > 0 and num * nums[advance(fast)] > 0:
+        if slow == fast:
+          if slow == advance(slow):
+            break
+          return True
+        slow = advance(slow)
+        fast = advance(advance(fast))
+
+      slow = i
+      sign = num
+      while sign * nums[slow] > 0:
+        next = advance(slow)
+        nums[slow] = 0
+        slow = next
+
+    return False
+
+
+
+Prompt Mode: Baseline Prompting
+Generate pytest tests directly from the source code and problem description.

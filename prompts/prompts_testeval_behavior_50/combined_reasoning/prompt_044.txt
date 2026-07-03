@@ -1,0 +1,80 @@
+Generate pytest unit tests for the following Python LeetCode-style solution.
+
+Important requirements:
+- Only output executable Python test code.
+- Do not include markdown or explanation.
+- Import the source file using importlib.util and pathlib.
+- Instantiate Solution().
+- The tests MUST call the target function: movesToChessboard
+- The tests MUST include real input/output assertions.
+- Do not only check that the function exists or is callable.
+- Try to cover the target lines: [18, 24, 26, 32, 33, 34, 35, 37, 38]
+
+Dataset: TestEval Behaviour 50
+Task Title: Transform to Chessboard
+Target Function: movesToChessboard
+
+Problem Description:
+You are given an `n x n` binary grid `board`. In each move, you can swap any
+two rows with each other, or any two columns with each other.
+
+Return the minimum number of moves to transform the board into a chessboard
+board. If the task is impossible, return `-1`.
+
+A chessboard board is a board where no `0`'s and no `1`'s are 4-directionally
+adjacent.
+
+
+
+Sampled Condition Paths:
+[['Line 16: (j in range(n))', 'Line 16: (j in range(n))', 'Line 16: (j in range(n))', 'Line 15: (i in range(n))', 'Line 16: (j in range(n))'], ['Line 16: (j in range(n))', 'Line 15: (i in range(n))', 'Line 16: (j in range(n))', 'Line 16: (j in range(n))', 'Line 25: (colSum != n // 2 and colSum != (n + 1) // 2)'], ['Line 16: (j in range(n))', 'Line 16: (j in range(n))', 'Line 15: (i in range(n))', 'Line 16: (j in range(n))', 'Line 16: (j in range(n))']]
+
+Source File Path:
+selected_data/testeval_behavior_50/044_movesToChessboard.py
+
+Source Code:
+import math
+import itertools
+import bisect
+import collections
+import string
+import heapq
+import functools
+import sortedcontainers
+from typing import List, Dict, Tuple, Iterator
+
+class Solution:
+  def movesToChessboard(self, board: List[List[int]]) -> int:
+    n = len(board)
+
+    for i in range(n):
+      for j in range(n):
+        if board[0][0] ^ board[i][0] ^ board[0][j] ^ board[i][j]:
+          return -1
+
+    rowSum = sum(board[0])
+    colSum = sum(board[i][0] for i in range(n))
+
+    if rowSum != n // 2 and rowSum != (n + 1) // 2:
+      return -1
+    if colSum != n // 2 and colSum != (n + 1) // 2:
+      return -1
+
+    rowSwaps = sum(board[i][0] == (i & 1) for i in range(n))
+    colSwaps = sum(board[0][i] == (i & 1) for i in range(n))
+
+    if n & 1:
+      if rowSwaps & 1:
+        rowSwaps = n - rowSwaps
+      if colSwaps & 1:
+        colSwaps = n - colSwaps
+    else:
+      rowSwaps = min(rowSwaps, n - rowSwaps)
+      colSwaps = min(colSwaps, n - colSwaps)
+
+    return (rowSwaps + colSwaps) // 2
+
+
+
+Prompt Mode: Combined Reasoning
+Use both a behaviour-focused test plan and regression-sensitive reasoning. Generate tests that call the target function, check real outputs, and try to cover the target lines and sampled condition paths.

@@ -1,0 +1,73 @@
+Generate pytest unit tests for the following Python LeetCode-style solution.
+
+Important requirements:
+- Only output executable Python test code.
+- Do not include markdown or explanation.
+- Import the source file using importlib.util and pathlib.
+- Instantiate Solution().
+- The tests MUST call the target function: isMatch
+- The tests MUST include real input/output assertions.
+- Do not only check that the function exists or is callable.
+- Try to cover the target lines: [23, 28, 29, 30, 32]
+
+Dataset: TestEval Behaviour 50
+Task Title: Regular Expression Matching
+Target Function: isMatch
+
+Problem Description:
+Given an input string `s` and a pattern `p`, implement regular expression
+matching with support for `'.'` and `'*'` where:
+
+* `'.'` Matches any single character.​​​​
+* `'*'` Matches zero or more of the preceding element.
+
+The matching should cover the entire input string (not partial).
+
+
+
+Sampled Condition Paths:
+[['Line 26: (j in range(n))', "Line 27: NOT (p[j] == '*')", 'Line 31: (isMatch(i, j))', 'Line 26: (j in range(n))', "Line 27: (p[j] == '*')", 'Line 25: (i in range(m))'], ['Line 25: (i in range(m))', 'Line 26: (j in range(n))', "Line 27: NOT (p[j] == '*')", 'Line 31: (isMatch(i, j))', 'Line 26: (j in range(n))', "Line 27: (p[j] == '*')"], ['Line 25: (i in range(m))', 'Line 26: (j in range(n))', "Line 27: NOT (p[j] == '*')", 'Line 31: (isMatch(i, j))', 'Line 25: (i in range(m))', 'Line 26: (j in range(n))'], ['Line 26: (j in range(n))', "Line 27: NOT (p[j] == '*')", 'Line 31: (isMatch(i, j))', 'Line 25: (i in range(m))', 'Line 26: (j in range(n))', "Line 27: NOT (p[j] == '*')", 'Line 31: (isMatch(i, j))']]
+
+Source File Path:
+selected_data/testeval_behavior_50/002_isMatch.py
+
+Source Code:
+import math
+import itertools
+import bisect
+import collections
+import string
+import heapq
+import functools
+import sortedcontainers
+from typing import List, Dict, Tuple, Iterator
+
+class Solution:
+  def isMatch(self, s: str, p: str) -> bool:
+    m = len(s)
+    n = len(p)
+    dp = [[False] * (n + 1) for _ in range(m + 1)]
+    dp[0][0] = True
+
+    def isMatch(i: int, j: int) -> bool:
+      return j >= 0 and p[j] == '.' or s[i] == p[j]
+
+    for j, c in enumerate(p):
+      if c == '*' and dp[0][j - 1]:
+        dp[0][j + 1] = True
+
+    for i in range(m):
+      for j in range(n):
+        if p[j] == '*':
+          noRepeat = dp[i + 1][j - 1]
+          doRepeat = isMatch(i, j - 1) and dp[i][j + 1]
+          dp[i + 1][j + 1] = noRepeat or doRepeat
+        elif isMatch(i, j):
+          dp[i + 1][j + 1] = dp[i][j]
+
+    return dp[m][n]
+
+
+
+Prompt Mode: Combined Reasoning
+Use both a behaviour-focused test plan and regression-sensitive reasoning. Generate tests that call the target function, check real outputs, and try to cover the target lines and sampled condition paths.

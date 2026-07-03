@@ -1,0 +1,85 @@
+Generate pytest unit tests for the following Python LeetCode-style solution.
+
+Important requirements:
+- Only output executable Python test code.
+- Do not include markdown or explanation.
+- Import the source file using importlib.util and pathlib.
+- Instantiate Solution().
+- The tests MUST call the target function: findMinHeightTrees
+- The tests MUST include real input/output assertions.
+- Do not only check that the function exists or is callable.
+- Try to cover the target lines: [14, 25, 34]
+
+Dataset: TestEval Behaviour 50
+Task Title: Minimum Height Trees
+Target Function: findMinHeightTrees
+
+Problem Description:
+A tree is an undirected graph in which any two vertices are connected by
+exactly one path. In other words, any connected graph without simple cycles is
+a tree.
+
+Given a tree of `n` nodes labelled from `0` to `n - 1`, and an array of `n -
+1` `edges` where `edges[i] = [ai, bi]` indicates that there is an undirected
+edge between the two nodes `ai` and `bi` in the tree, you can choose any node
+of the tree as the root. When you select a node `x` as the root, the result
+tree has height `h`. Among all possible rooted trees, those with minimum
+height (i.e. `min(h)`) are called minimum height trees (MHTs).
+
+Return a list of all MHTs' root labels. You can return the answer in any
+order.
+
+The height of a rooted tree is the number of edges on the longest downward
+path between the root and a leaf.
+
+
+
+Sampled Condition Paths:
+[['Line 27: (n > 2)', 'Line 30: (leaf in ans)', 'Line 30: (leaf in ans)', 'Line 33: (len(graph[u]) == 1)', 'Line 30: (leaf in ans)'], ['Line 23: (label, children in graph.items())', 'Line 24: (len(children) == 1)', 'Line 23: (label, children in graph.items())', 'Line 24: (len(children) == 1)', 'Line 23: (label, children in graph.items())'], ['Line 23: (label, children in graph.items())', 'Line 24: (len(children) == 1)', 'Line 23: (label, children in graph.items())', 'Line 23: (label, children in graph.items())', 'Line 24: (len(children) == 1)'], ['Line 23: (label, children in graph.items())', 'Line 23: (label, children in graph.items())', 'Line 24: (len(children) == 1)', 'Line 27: (n > 2)', 'Line 30: (leaf in ans)']]
+
+Source File Path:
+selected_data/testeval_behavior_50/015_findMinHeightTrees.py
+
+Source Code:
+import math
+import itertools
+import bisect
+import collections
+import string
+import heapq
+import functools
+import sortedcontainers
+from typing import List, Dict, Tuple, Iterator
+
+class Solution:
+  def findMinHeightTrees(self, n: int, edges: List[List[int]]) -> List[int]:
+    if n == 1 or not edges:
+      return [0]
+
+    ans = []
+    graph = collections.defaultdict(set)
+
+    for u, v in edges:
+      graph[u].add(v)
+      graph[v].add(u)
+
+    for label, children in graph.items():
+      if len(children) == 1:
+        ans.append(label)
+
+    while n > 2:
+      n -= len(ans)
+      nextLeaves = []
+      for leaf in ans:
+        u = next(iter(graph[leaf]))
+        graph[u].remove(leaf)
+        if len(graph[u]) == 1:
+          nextLeaves.append(u)
+      ans = nextLeaves
+
+    return ans
+
+
+
+Prompt Mode: LLM-Generated Test Plan
+Before writing tests, use the problem description and source code to identify behaviours, edge cases, and boundary cases that should be tested. Then output only the final pytest code.

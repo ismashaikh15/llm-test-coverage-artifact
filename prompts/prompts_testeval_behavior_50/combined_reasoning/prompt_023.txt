@@ -1,0 +1,92 @@
+Generate pytest unit tests for the following Python LeetCode-style solution.
+
+Important requirements:
+- Only output executable Python test code.
+- Do not include markdown or explanation.
+- Import the source file using importlib.util and pathlib.
+- Instantiate Solution().
+- The tests MUST call the target function: strongPasswordChecker
+- The tests MUST include real input/output assertions.
+- Do not only check that the function exists or is callable.
+- Try to cover the target lines: [22, 23, 24, 25, 26, 27, 28, 29, 30, 32, 35, 37]
+
+Dataset: TestEval Behaviour 50
+Task Title: Strong Password Checker
+Target Function: strongPasswordChecker
+
+Problem Description:
+A password is considered strong if the below conditions are all met:
+
+* It has at least `6` characters and at most `20` characters.
+* It contains at least one lowercase letter, at least one uppercase letter, and at least one digit.
+* It does not contain three repeating characters in a row (i.e., `"Baaabb0"` is weak, but `"Baaba0"` is strong).
+
+Given a string `password`, return the minimum number of steps required to make
+`password` strong. if `password` is already strong, return `0`.
+
+In one step, you can:
+
+* Insert one character to `password`,
+* Delete one character from `password`, or
+* Replace one character of `password` with another character.
+
+
+
+Sampled Condition Paths:
+[['Line 34: (n < 6)'], ['Line 21: NOT (password[i] == password[i - 1] and password[i - 1] == password[i - 2])', 'Line 31: ', 'Line 20: (i < n)', 'Line 21: NOT (password[i] == password[i - 1] and password[i - 1] == password[i - 2])', 'Line 31: ', 'Line 20: (i < n)', 'Line 21: NOT (password[i] == password[i - 1] and password[i - 1] == password[i - 2])', 'Line 31: '], ['Line 20: (i < n)', 'Line 21: NOT (password[i] == password[i - 1] and password[i - 1] == password[i - 2])', 'Line 31: ', 'Line 34: (n < 6)']]
+
+Source File Path:
+selected_data/testeval_behavior_50/023_strongPasswordChecker.py
+
+Source Code:
+import math
+import itertools
+import bisect
+import collections
+import string
+import heapq
+import functools
+import sortedcontainers
+from typing import List, Dict, Tuple, Iterator
+
+class Solution:
+  def strongPasswordChecker(self, password: str) -> int:
+    n = len(password)
+    missing = self._getMissing(password)
+    replaces = 0
+    oneSeq = 0
+    twoSeq = 0
+
+    i = 2
+    while i < n:
+      if password[i] == password[i - 1] and password[i - 1] == password[i - 2]:
+        length = 2
+        while i < n and password[i] == password[i - 1]:
+          length += 1
+          i += 1
+        replaces += length // 3
+        if length % 3 == 0:
+          oneSeq += 1
+        if length % 3 == 1:
+          twoSeq += 1
+      else:
+        i += 1
+
+    if n < 6:
+      return max(6 - n, missing)
+    if n <= 20:
+      return max(replaces, missing)
+
+    deletes = n - 20
+    replaces -= min(oneSeq, deletes)
+    replaces -= min(max(deletes - oneSeq, 0), twoSeq * 2) // 2
+    replaces -= max(deletes - oneSeq - twoSeq * 2, 0) // 3
+    return deletes + max(replaces, missing)
+
+  def _getMissing(self, password: str) -> int:
+    return 3 - any(c.isupper() for c in password) - any(c.islower() for c in password) - any(c.isdigit() for c in password)
+
+
+
+Prompt Mode: Combined Reasoning
+Use both a behaviour-focused test plan and regression-sensitive reasoning. Generate tests that call the target function, check real outputs, and try to cover the target lines and sampled condition paths.

@@ -1,0 +1,78 @@
+Generate pytest unit tests for the following Python LeetCode-style solution.
+
+Important requirements:
+- Only output executable Python test code.
+- Do not include markdown or explanation.
+- Import the source file using importlib.util and pathlib.
+- Instantiate Solution().
+- The tests MUST call the target function: threeSum
+- The tests MUST include real input/output assertions.
+- Do not only check that the function exists or is callable.
+- Try to cover the target lines: [14, 22, 29, 30, 31, 32, 33, 34, 35, 37, 39]
+
+Dataset: TestEval Behaviour 50
+Task Title: 3Sum
+Target Function: threeSum
+
+Problem Description:
+Given an integer array nums, return all the triplets `[nums[i], nums[j],
+nums[k]]` such that `i != j`, `i != k`, and `j != k`, and `nums[i] + nums[j] +
+nums[k] == 0`.
+
+Notice that the solution set must not contain duplicate triplets.
+
+
+
+Sampled Condition Paths:
+[['Line 26: (l < r)', 'Line 28: (summ == 0)', 'Line 20: (i in range(len(nums) - 2))', 'Line 21: (i > 0 and nums[i] == nums[i - 1])', 'Line 20: (i in range(len(nums) - 2))'], ['Line 20: (i in range(len(nums) - 2))', 'Line 26: (l < r)', 'Line 28: NOT (summ == 0)', 'Line 36: NOT (summ < 0)', 'Line 38: '], ['Line 20: (i in range(len(nums) - 2))', 'Line 26: (l < r)', 'Line 28: (summ == 0)'], ['Line 28: NOT (summ == 0)', 'Line 36: (summ < 0)', 'Line 26: (l < r)', 'Line 28: NOT (summ == 0)', 'Line 36: (summ < 0)', 'Line 26: (l < r)', 'Line 28: NOT (summ == 0)', 'Line 36: (summ < 0)']]
+
+Source File Path:
+selected_data/testeval_behavior_50/003_threeSum.py
+
+Source Code:
+import math
+import itertools
+import bisect
+import collections
+import string
+import heapq
+import functools
+import sortedcontainers
+from typing import List, Dict, Tuple, Iterator
+
+class Solution:
+  def threeSum(self, nums: List[int]) -> List[List[int]]:
+    if len(nums) < 3:
+      return []
+
+    ans = []
+
+    nums.sort()
+
+    for i in range(len(nums) - 2):
+      if i > 0 and nums[i] == nums[i - 1]:
+        continue
+
+      l = i + 1
+      r = len(nums) - 1
+      while l < r:
+        summ = nums[i] + nums[l] + nums[r]
+        if summ == 0:
+          ans.append((nums[i], nums[l], nums[r]))
+          l += 1
+          r -= 1
+          while nums[l] == nums[l - 1] and l < r:
+            l += 1
+          while nums[r] == nums[r + 1] and l < r:
+            r -= 1
+        elif summ < 0:
+          l += 1
+        else:
+          r -= 1
+
+    return ans
+
+
+
+Prompt Mode: LLM-Generated Test Plan
+Before writing tests, use the problem description and source code to identify behaviours, edge cases, and boundary cases that should be tested. Then output only the final pytest code.

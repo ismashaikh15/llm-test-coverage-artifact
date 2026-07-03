@@ -1,0 +1,71 @@
+Generate pytest unit tests for the following Python LeetCode-style solution.
+
+Important requirements:
+- Only output executable Python test code.
+- Do not include markdown or explanation.
+- Import the source file using importlib.util and pathlib.
+- Instantiate Solution().
+- The tests MUST call the target function: splitArraySameAverage
+- The tests MUST include real input/output assertions.
+- Do not only check that the function exists or is callable.
+- Try to cover the target lines: [16, 28]
+
+Dataset: TestEval Behaviour 50
+Task Title: Split Array With Same Average
+Target Function: splitArraySameAverage
+
+Problem Description:
+You are given an integer array `nums`.
+
+You should move each element of `nums` into one of the two arrays `A` and `B`
+such that `A` and `B` are non-empty, and `average(A) == average(B)`.
+
+Return `true` if it is possible to achieve that and `false` otherwise.
+
+Note that for an array `arr`, `average(arr)` is the sum of all the elements of
+`arr` over the length of `arr`.
+
+
+
+Sampled Condition Paths:
+[['Line 23: (val in sums[i - 1])', 'Line 21: (num in nums)', 'Line 22: (i in range(n // 2, 0, -1))', 'Line 23: (val in sums[i - 1])', 'Line 23: (val in sums[i - 1])'], ['Line 22: (i in range(n // 2, 0, -1))', 'Line 23: (val in sums[i - 1])', 'Line 21: (num in nums)', 'Line 22: (i in range(n // 2, 0, -1))', 'Line 23: (val in sums[i - 1])'], ['Line 23: (val in sums[i - 1])', 'Line 21: (num in nums)', 'Line 22: (i in range(n // 2, 0, -1))', 'Line 23: (val in sums[i - 1])', 'Line 26: (i in range(1, n // 2 + 1))'], ['Line 23: (val in sums[i - 1])', 'Line 22: (i in range(n // 2, 0, -1))', 'Line 23: (val in sums[i - 1])', 'Line 23: (val in sums[i - 1])', 'Line 23: (val in sums[i - 1])']]
+
+Source File Path:
+selected_data/testeval_behavior_50/048_splitArraySameAverage.py
+
+Source Code:
+import math
+import itertools
+import bisect
+import collections
+import string
+import heapq
+import functools
+import sortedcontainers
+from typing import List, Dict, Tuple, Iterator
+
+class Solution:
+  def splitArraySameAverage(self, nums: List[int]) -> bool:
+    n = len(nums)
+    summ = sum(nums)
+    if not any(i * summ % n == 0 for i in range(1, n // 2 + 1)):
+      return False
+
+    sums = [set() for _ in range(n // 2 + 1)]
+    sums[0].add(0)
+
+    for num in nums:
+      for i in range(n // 2, 0, -1):
+        for val in sums[i - 1]:
+          sums[i].add(num + val)
+
+    for i in range(1, n // 2 + 1):
+      if i * summ % n == 0 and i * summ // n in sums[i]:
+        return True
+
+    return False
+
+
+
+Prompt Mode: Commit-Level Reasoning
+Treat the target lines and sampled condition paths as regression-sensitive code areas. Generate tests that specifically exercise these lines and branches, as if a developer commit changed this logic.

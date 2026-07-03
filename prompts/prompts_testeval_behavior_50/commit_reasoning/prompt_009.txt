@@ -1,0 +1,110 @@
+Generate pytest unit tests for the following Python LeetCode-style solution.
+
+Important requirements:
+- Only output executable Python test code.
+- Do not include markdown or explanation.
+- Import the source file using importlib.util and pathlib.
+- Instantiate Solution().
+- The tests MUST call the target function: findLadders
+- The tests MUST include real input/output assertions.
+- Do not only check that the function exists or is callable.
+- Try to cover the target lines: [18, 22, 37, 39, 41, 42, 46, 49, 55, 56, 58, 61, 62, 63]
+
+Dataset: TestEval Behaviour 50
+Task Title: Word Ladder II
+Target Function: findLadders
+
+Problem Description:
+A transformation sequence from word `beginWord` to word `endWord` using a
+dictionary `wordList` is a sequence of words `beginWord -> s1 -> s2 -> ... ->
+sk` such that:
+
+* Every adjacent pair of words differs by a single letter.
+* Every `si` for `1 <= i <= k` is in `wordList`. Note that `beginWord` does not need to be in `wordList`.
+* `sk == endWord`
+
+Given two words, `beginWord` and `endWord`, and a dictionary `wordList`,
+return all the shortest transformation sequences from `beginWord` to
+`endWord`, or an empty list if no such sequence exists. Each sequence should
+be returned as a list of the words `[beginWord, s1, s2, ..., sk]`.
+
+
+
+Sampled Condition Paths:
+[['Line 38: (not connected(word, item))', 'Line 35: (item in wordList)', 'Line 16: (i in range(len(a)))', 'Line 17: (a[i] != b[i])', 'Line 16: (i in range(len(a)))'], ['Line 16: (i in range(len(a)))', 'Line 60: (connected(item, word))', 'Line 59: (item in nodes[level])', 'Line 16: (i in range(len(a)))', 'Line 16: (i in range(len(a)))'], ['Line 21: (endWord not in wordList)']]
+
+Source File Path:
+selected_data/testeval_behavior_50/009_findLadders.py
+
+Source Code:
+import math
+import itertools
+import bisect
+import collections
+import string
+import heapq
+import functools
+import sortedcontainers
+from typing import List, Dict, Tuple, Iterator, Set
+
+class Solution:
+  def findLadders(self, beginWord: str, endWord: str, wordList: List[str]) -> List[List[str]]:
+    from collections import deque
+    def connected(a: str, b: str) -> bool:
+      k = 0
+      for i in range(len(a)):
+        if a[i] != b[i]:
+          k += 1
+      return k == 1
+
+    if endWord not in wordList:
+      return []
+
+    visited = set([beginWord])
+
+    q = deque([beginWord])
+    nodes = []
+    find = False
+
+    while q and not find:
+      nodes.append(q.copy())
+      n = len(q)
+      for _ in range(n):
+        word = q.popleft()
+        for item in wordList:
+          if item in visited:
+            continue
+          if not connected(word, item):
+            continue
+          if item == endWord:
+            find = True
+            break
+          visited.add(item)
+          q.append(item)
+        if find:
+          break
+
+    if not find:
+      return []
+
+    ans = []
+
+    def backtracking(word, level: int, steps: List[str]):
+      if word == beginWord:
+        ans.append(steps[::-1])
+        return
+      if level < 0:
+        return
+      for item in nodes[level]:
+        if connected(item, word):
+          steps.append(item)
+          backtracking(item, level-1, steps)
+          steps.pop()
+
+    backtracking(endWord, len(nodes)-1, [endWord])
+    return ans
+
+
+
+Prompt Mode: Commit-Level Reasoning
+Treat the target lines and sampled condition paths as regression-sensitive code areas. Generate tests that specifically exercise these lines and branches, as if a developer commit changed this logic.

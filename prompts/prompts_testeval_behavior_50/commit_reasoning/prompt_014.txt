@@ -1,0 +1,80 @@
+Generate pytest unit tests for the following Python LeetCode-style solution.
+
+Important requirements:
+- Only output executable Python test code.
+- Do not include markdown or explanation.
+- Import the source file using importlib.util and pathlib.
+- Instantiate Solution().
+- The tests MUST call the target function: gameOfLife
+- The tests MUST include real input/output assertions.
+- Do not only check that the function exists or is callable.
+- Try to cover the target lines: [24, 27]
+
+Dataset: TestEval Behaviour 50
+Task Title: Game of Life
+Target Function: gameOfLife
+
+Problem Description:
+According to Wikipedia's article: "The Game of Life, also known simply as
+Life, is a cellular automaton devised by the British mathematician John Horton
+Conway in 1970."
+
+The board is made up of an `m x n` grid of cells, where each cell has an
+initial state: live (represented by a `1`) or dead (represented by a `0`).
+Each cell interacts with its eight neighbors (horizontal, vertical, diagonal)
+using the following four rules (taken from the above Wikipedia article):
+
+1. Any live cell with fewer than two live neighbors dies as if caused by under-population.
+2. Any live cell with two or three live neighbors lives on to the next generation.
+3. Any live cell with more than three live neighbors dies, as if by over-population.
+4. Any dead cell with exactly three live neighbors becomes a live cell, as if by reproduction.
+
+The next state is created by applying the above rules simultaneously to every
+cell in the current state, where births and deaths occur simultaneously. Given
+the current state of the `m x n` grid `board`, return the next state.
+
+
+
+Sampled Condition Paths:
+[['Line 19: (x in range(max(0, i - 1), min(m, i + 2)))', 'Line 20: (y in range(max(0, j - 1), min(n, j + 2)))', 'Line 20: (y in range(max(0, j - 1), min(n, j + 2)))', 'Line 29: (i in range(m))', 'Line 30: (j in range(n))'], ['Line 20: (y in range(max(0, j - 1), min(n, j + 2)))', 'Line 20: (y in range(max(0, j - 1), min(n, j + 2)))', 'Line 23: (board[i][j] == 1 and (ones == 3 or ones == 4))', 'Line 17: (j in range(n))', 'Line 19: (x in range(max(0, i - 1), min(m, i + 2)))'], ['Line 19: (x in range(max(0, i - 1), min(m, i + 2)))', 'Line 20: (y in range(max(0, j - 1), min(n, j + 2)))', 'Line 20: (y in range(max(0, j - 1), min(n, j + 2)))', 'Line 26: (board[i][j] == 0 and ones == 3)', 'Line 17: (j in range(n))'], ['Line 23: (board[i][j] == 1 and (ones == 3 or ones == 4))', 'Line 17: (j in range(n))', 'Line 19: (x in range(max(0, i - 1), min(m, i + 2)))', 'Line 20: (y in range(max(0, j - 1), min(n, j + 2)))', 'Line 20: (y in range(max(0, j - 1), min(n, j + 2)))']]
+
+Source File Path:
+selected_data/testeval_behavior_50/014_gameOfLife.py
+
+Source Code:
+import math
+import itertools
+import bisect
+import collections
+import string
+import heapq
+import functools
+import sortedcontainers
+from typing import List, Dict, Tuple, Iterator
+
+class Solution:
+  def gameOfLife(self, board: List[List[int]]) -> None:
+    m = len(board)
+    n = len(board[0])
+
+    for i in range(m):
+      for j in range(n):
+        ones = 0
+        for x in range(max(0, i - 1), min(m, i + 2)):
+          for y in range(max(0, j - 1), min(n, j + 2)):
+            ones += board[x][y] & 1
+
+        if board[i][j] == 1 and (ones == 3 or ones == 4):
+          board[i][j] |= 0b10
+
+        if board[i][j] == 0 and ones == 3:
+          board[i][j] |= 0b10
+
+    for i in range(m):
+      for j in range(n):
+        board[i][j] >>= 1
+
+
+
+Prompt Mode: Commit-Level Reasoning
+Treat the target lines and sampled condition paths as regression-sensitive code areas. Generate tests that specifically exercise these lines and branches, as if a developer commit changed this logic.

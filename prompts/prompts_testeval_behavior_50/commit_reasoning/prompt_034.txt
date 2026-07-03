@@ -1,0 +1,113 @@
+Generate pytest unit tests for the following Python LeetCode-style solution.
+
+Important requirements:
+- Only output executable Python test code.
+- Do not include markdown or explanation.
+- Import the source file using importlib.util and pathlib.
+- Instantiate Solution().
+- The tests MUST call the target function: findRedundantDirectedConnection
+- The tests MUST include real input/output assertions.
+- Do not only check that the function exists or is callable.
+- Try to cover the target lines: [20, 22, 24, 26, 27, 32, 44, 51, 53, 58, 63, 64]
+
+Dataset: TestEval Behaviour 50
+Task Title: Redundant Connection II
+Target Function: findRedundantDirectedConnection
+
+Problem Description:
+In this problem, a rooted tree is a directed graph such that, there is exactly
+one node (the root) for which all other nodes are descendants of this node,
+plus every node has exactly one parent, except for the root node which has no
+parents.
+
+The given input is a directed graph that started as a rooted tree with `n`
+nodes (with distinct values from `1` to `n`), with one additional directed
+edge added. The added edge has two different vertices chosen from `1` to `n`,
+and was not an edge that already existed.
+
+The resulting graph is given as a 2D-array of `edges`. Each element of `edges`
+is a pair `[ui, vi]` that represents a directed edge connecting nodes `ui` and
+`vi`, where `ui` is a parent of child `vi`.
+
+Return an edge that can be removed so that the resulting graph is a rooted
+tree of `n` nodes. If there are multiple answers, return the answer that
+occurs last in the given 2D-array.
+
+
+
+Sampled Condition Paths:
+[['Line 57: (nodeWithTwoParents == 0)', 'Line 49: (i, edge in enumerate(edges))', 'Line 21: NOT (self.rank[i] < self.rank[j])', 'Line 23: NOT (self.rank[i] > self.rank[j])', 'Line 25: ', 'Line 49: (i, edge in enumerate(edges))', 'Line 21: NOT (self.rank[i] < self.rank[j])', 'Line 23: (self.rank[i] > self.rank[j])'], ['Line 31: (self.id[u] != u)', 'Line 21: NOT (self.rank[i] < self.rank[j])', 'Line 23: (self.rank[i] > self.rank[j])', 'Line 49: (i, edge in enumerate(edges))', 'Line 50: (i == skippedEdgeIndex)', 'Line 63: (not findRedundantDirectedConnection(i))'], ['Line 21: NOT (self.rank[i] < self.rank[j])', 'Line 23: (self.rank[i] > self.rank[j])', 'Line 49: (i, edge in enumerate(edges))', 'Line 31: (self.id[u] != u)', 'Line 21: NOT (self.rank[i] < self.rank[j])', 'Line 23: (self.rank[i] > self.rank[j])', 'Line 49: (i, edge in enumerate(edges))'], ['Line 49: (i, edge in enumerate(edges))', 'Line 31: (self.id[u] != u)', 'Line 21: NOT (self.rank[i] < self.rank[j])', 'Line 23: (self.rank[i] > self.rank[j])', 'Line 49: (i, edge in enumerate(edges))', 'Line 50: (i == skippedEdgeIndex)']]
+
+Source File Path:
+selected_data/testeval_behavior_50/034_findRedundantDirectedConnection.py
+
+Source Code:
+import math
+import itertools
+import bisect
+import collections
+import string
+import heapq
+import functools
+import sortedcontainers
+from typing import List, Dict, Tuple, Iterator
+
+class UnionFind:
+  def __init__(self, n: int):
+    self.id = list(range(n))
+    self.rank = [0] * n
+
+  def unionByRank(self, u: int, v: int) -> bool:
+    i = self._find(u)
+    j = self._find(v)
+    if i == j:
+      return False
+    if self.rank[i] < self.rank[j]:
+      self.id[i] = j
+    elif self.rank[i] > self.rank[j]:
+      self.id[j] = i
+    else:
+      self.id[i] = j
+      self.rank[j] += 1
+    return True
+
+  def _find(self, u: int) -> int:
+    if self.id[u] != u:
+      self.id[u] = self._find(self.id[u])
+    return self.id[u]
+
+
+class Solution:
+  def findRedundantDirectedConnection(self, edges: List[List[int]]) -> List[int]:
+    ids = [0] * (len(edges) + 1)
+    nodeWithTwoParents = 0
+
+    for _, v in edges:
+      ids[v] += 1
+      if ids[v] == 2:
+        nodeWithTwoParents = v
+
+    def findRedundantDirectedConnection(skippedEdgeIndex: int) -> List[int]:
+      uf = UnionFind(len(edges) + 1)
+
+      for i, edge in enumerate(edges):
+        if i == skippedEdgeIndex:
+          continue
+        if not uf.unionByRank(edge[0], edge[1]):
+          return edge
+
+      return []
+
+    if nodeWithTwoParents == 0:
+      return findRedundantDirectedConnection(-1)
+
+    for i in reversed(range(len(edges))):
+      _, v = edges[i]
+      if v == nodeWithTwoParents:
+        if not findRedundantDirectedConnection(i):
+          return edges[i]
+
+
+
+Prompt Mode: Commit-Level Reasoning
+Treat the target lines and sampled condition paths as regression-sensitive code areas. Generate tests that specifically exercise these lines and branches, as if a developer commit changed this logic.

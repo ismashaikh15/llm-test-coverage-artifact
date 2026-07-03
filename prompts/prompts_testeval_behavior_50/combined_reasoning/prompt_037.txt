@@ -1,0 +1,75 @@
+Generate pytest unit tests for the following Python LeetCode-style solution.
+
+Important requirements:
+- Only output executable Python test code.
+- Do not include markdown or explanation.
+- Import the source file using importlib.util and pathlib.
+- Instantiate Solution().
+- The tests MUST call the target function: minStickers
+- The tests MUST include real input/output assertions.
+- Do not only check that the function exists or is callable.
+- Try to cover the target lines: [19, 25, 26]
+
+Dataset: TestEval Behaviour 50
+Task Title: Stickers to Spell Word
+Target Function: minStickers
+
+Problem Description:
+We are given `n` different types of `stickers`. Each sticker has a lowercase
+English word on it.
+
+You would like to spell out the given string `target` by cutting individual
+letters from your collection of stickers and rearranging them. You can use
+each sticker more than once if you want, and you have infinite quantities of
+each sticker.
+
+Return the minimum number of stickers that you need to spell out `target`. If
+the task is impossible, return `-1`.
+
+Note: In all test cases, all words were chosen randomly from the `1000` most
+common US English words, and `target` was chosen as a concatenation of two
+random words.
+
+
+
+Sampled Condition Paths:
+[['Line 20: (sticker in stickers)', 'Line 22: (c in sticker)', 'Line 23: (i, t in enumerate(target))', 'Line 23: (i, t in enumerate(target))', 'Line 23: (i, t in enumerate(target))'], ['Line 23: (i, t in enumerate(target))', 'Line 23: (i, t in enumerate(target))', 'Line 23: (i, t in enumerate(target))', 'Line 23: (i, t in enumerate(target))', 'Line 23: (i, t in enumerate(target))'], ['Line 18: (dp[mask] == math.inf)', 'Line 17: (mask in range(maxMask))', 'Line 18: (dp[mask] == math.inf)', 'Line 17: (mask in range(maxMask))', 'Line 18: (dp[mask] == math.inf)']]
+
+Source File Path:
+selected_data/testeval_behavior_50/037_minStickers.py
+
+Source Code:
+import math
+import itertools
+import bisect
+import collections
+import string
+import heapq
+import functools
+import sortedcontainers
+from typing import List, Dict, Tuple, Iterator
+
+class Solution:
+  def minStickers(self, stickers: List[str], target: str) -> int:
+    maxMask = 1 << len(target)
+    dp = [math.inf] * maxMask
+    dp[0] = 0
+
+    for mask in range(maxMask):
+      if dp[mask] == math.inf:
+        continue
+      for sticker in stickers:
+        superMask = mask
+        for c in sticker:
+          for i, t in enumerate(target):
+            if c == t and not (superMask >> i & 1):
+              superMask |= 1 << i
+              break
+        dp[superMask] = min(dp[superMask], dp[mask] + 1)
+
+    return -1 if dp[-1] == math.inf else dp[-1]
+
+
+
+Prompt Mode: Combined Reasoning
+Use both a behaviour-focused test plan and regression-sensitive reasoning. Generate tests that call the target function, check real outputs, and try to cover the target lines and sampled condition paths.

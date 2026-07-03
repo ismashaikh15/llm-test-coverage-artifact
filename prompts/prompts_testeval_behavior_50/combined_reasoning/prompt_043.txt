@@ -1,0 +1,72 @@
+Generate pytest unit tests for the following Python LeetCode-style solution.
+
+Important requirements:
+- Only output executable Python test code.
+- Do not include markdown or explanation.
+- Import the source file using importlib.util and pathlib.
+- Instantiate Solution().
+- The tests MUST call the target function: canTransform
+- The tests MUST include real input/output assertions.
+- Do not only check that the function exists or is callable.
+- Try to cover the target lines: [14, 25, 27, 29, 31]
+
+Dataset: TestEval Behaviour 50
+Task Title: Swap Adjacent in LR String
+Target Function: canTransform
+
+Problem Description:
+In a string composed of `'L'`, `'R'`, and `'X'` characters, like
+`"RXXLRXRXL"`, a move consists of either replacing one occurrence of `"XL"`
+with `"LX"`, or replacing one occurrence of `"RX"` with `"XR"`. Given the
+starting string `start` and the ending string `end`, return `True` if and only
+if there exists a sequence of moves to transform one string to the other.
+
+
+
+Sampled Condition Paths:
+[["Line 20: (i < len(start) and start[i] == 'X')", "Line 20: (i < len(start) and start[i] == 'X')", 'Line 19: (i < len(start) and j < len(end))', "Line 22: (j < len(end) and end[j] == 'X')", "Line 22: (j < len(end) and end[j] == 'X')"], ["Line 20: (i < len(start) and start[i] == 'X')", 'Line 19: (i < len(start) and j < len(end))', "Line 22: (j < len(end) and end[j] == 'X')", "Line 22: (j < len(end) and end[j] == 'X')", 'Line 19: (i < len(start) and j < len(end))'], ["Line 13: (start.replace('X', '') != end.replace('X', ''))"]]
+
+Source File Path:
+selected_data/testeval_behavior_50/043_canTransform.py
+
+Source Code:
+import math
+import itertools
+import bisect
+import collections
+import string
+import heapq
+import functools
+import sortedcontainers
+from typing import List, Dict, Tuple, Iterator
+
+class Solution:
+  def canTransform(self, start: str, end: str) -> bool:
+    if start.replace('X', '') != end.replace('X', ''):
+      return False
+
+    i = 0
+    j = 0
+
+    while i < len(start) and j < len(end):
+      while i < len(start) and start[i] == 'X':
+        i += 1
+      while j < len(end) and end[j] == 'X':
+        j += 1
+      if i == len(start) and j == len(end):
+        return True
+      if i == len(start) or j == len(end):
+        return False
+      if start[i] == 'L' and i < j:
+        return False
+      if start[i] == 'R' and i > j:
+        return False
+      i += 1
+      j += 1
+
+    return True
+
+
+
+Prompt Mode: Combined Reasoning
+Use both a behaviour-focused test plan and regression-sensitive reasoning. Generate tests that call the target function, check real outputs, and try to cover the target lines and sampled condition paths.

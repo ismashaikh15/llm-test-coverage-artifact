@@ -1,0 +1,115 @@
+Generate pytest unit tests for the following Python LeetCode-style solution.
+
+Important requirements:
+- Only output executable Python test code.
+- Do not include markdown or explanation.
+- Import the source file using importlib.util and pathlib.
+- Instantiate Solution().
+- The tests MUST call the target function: getSkyline
+- The tests MUST include real input/output assertions.
+- Do not only check that the function exists or is callable.
+- Try to cover the target lines: [15, 17, 18, 33, 34, 35, 37, 38, 39, 53, 54, 56]
+
+Dataset: TestEval Behaviour 50
+Task Title: The Skyline Problem
+Target Function: getSkyline
+
+Problem Description:
+A city's skyline is the outer contour of the silhouette formed by all the
+buildings in that city when viewed from a distance. Given the locations and
+heights of all the buildings, return the skyline formed by these buildings
+collectively.
+
+The geometric information of each building is given in the array `buildings`
+where `buildings[i] = [lefti, righti, heighti]`:
+
+* `lefti` is the x coordinate of the left edge of the `ith` building.
+* `righti` is the x coordinate of the right edge of the `ith` building.
+* `heighti` is the height of the `ith` building.
+
+You may assume all buildings are perfect rectangles grounded on an absolutely
+flat surface at height `0`.
+
+The skyline should be represented as a list of "key points" sorted by their
+x-coordinate in the form `[[x1,y1],[x2,y2],...]`. Each key point is the left
+endpoint of some horizontal segment in the skyline except the last point in
+the list, which always has a y-coordinate `0` and is used to mark the
+skyline's termination where the rightmost building ends. Any ground between
+the leftmost and rightmost buildings should be part of the skyline's contour.
+
+Note: There must be no consecutive horizontal lines of equal height in the
+output skyline. For instance, `[...,[2 3],[4 5],[7 5],[11 5],[12 7],...]` is
+not acceptable; the three lines of height 5 should be merged into one in the
+final output as such: `[...,[2 3],[4 5],[12 7],...]`
+
+
+
+Sampled Condition Paths:
+[['Line 16: (n == 1)', 'Line 31: (i < len(left) and j < len(right))', 'Line 32: (left[i][0] < right[j][0])', 'Line 31: (i < len(left) and j < len(right))', 'Line 32: NOT (left[i][0] < right[j][0])', 'Line 36: '], ['Line 31: (i < len(left) and j < len(right))', 'Line 32: NOT (left[i][0] < right[j][0])', 'Line 36: ', 'Line 55: (ans and ans[-1][1] == y)', 'Line 31: (i < len(left) and j < len(right))', 'Line 32: (left[i][0] < right[j][0])'], ['Line 31: (i < len(left) and j < len(right))', 'Line 32: NOT (left[i][0] < right[j][0])', 'Line 36: ', 'Line 41: (i < len(left))', 'Line 16: (n == 1)', 'Line 16: (n == 1)'], ['Line 32: NOT (left[i][0] < right[j][0])', 'Line 36: ', 'Line 41: (i < len(left))', 'Line 16: (n == 1)', 'Line 16: (n == 1)', 'Line 16: (n == 1)']]
+
+Source File Path:
+selected_data/testeval_behavior_50/012_getSkyline.py
+
+Source Code:
+import math
+import itertools
+import bisect
+import collections
+import string
+import heapq
+import functools
+import sortedcontainers
+from typing import List, Dict, Tuple, Iterator
+
+class Solution:
+  def getSkyline(self, buildings: List[List[int]]) -> List[List[int]]:
+    n = len(buildings)
+    if n == 0:
+      return []
+    if n == 1:
+      left, right, height = buildings[0]
+      return [[left, height], [right, 0]]
+
+    left = self.getSkyline(buildings[:n // 2])
+    right = self.getSkyline(buildings[n // 2:])
+    return self._merge(left, right)
+
+  def _merge(self, left: List[List[int]], right: List[List[int]]) -> List[List[int]]:
+    ans = []
+    i = 0
+    j = 0
+    leftY = 0
+    rightY = 0
+
+    while i < len(left) and j < len(right):
+      if left[i][0] < right[j][0]:
+        leftY = left[i][1]
+        self._addPoint(ans, left[i][0], max(left[i][1], rightY))
+        i += 1
+      else:
+        rightY = right[j][1]
+        self._addPoint(ans, right[j][0], max(right[j][1], leftY))
+        j += 1
+
+    while i < len(left):
+      self._addPoint(ans, left[i][0], left[i][1])
+      i += 1
+
+    while j < len(right):
+      self._addPoint(ans, right[j][0], right[j][1])
+      j += 1
+
+    return ans
+
+  def _addPoint(self, ans: List[List[int]], x: int, y: int) -> None:
+    if ans and ans[-1][0] == x:
+      ans[-1][1] = y
+      return
+    if ans and ans[-1][1] == y:
+      return
+    ans.append([x, y])
+
+
+
+Prompt Mode: Combined Reasoning
+Use both a behaviour-focused test plan and regression-sensitive reasoning. Generate tests that call the target function, check real outputs, and try to cover the target lines and sampled condition paths.

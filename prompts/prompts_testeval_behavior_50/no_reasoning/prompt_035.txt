@@ -1,0 +1,77 @@
+Generate pytest unit tests for the following Python LeetCode-style solution.
+
+Important requirements:
+- Only output executable Python test code.
+- Do not include markdown or explanation.
+- Import the source file using importlib.util and pathlib.
+- Instantiate Solution().
+- The tests MUST call the target function: knightProbability
+- The tests MUST include real input/output assertions.
+- Do not only check that the function exists or is callable.
+- Try to cover the target lines: [25]
+
+Dataset: TestEval Behaviour 50
+Task Title: Knight Probability in Chessboard
+Target Function: knightProbability
+
+Problem Description:
+On an `n x n` chessboard, a knight starts at the cell `(row, column)` and
+attempts to make exactly `k` moves. The rows and columns are 0-indexed, so the
+top-left cell is `(0, 0)`, and the bottom-right cell is `(n - 1, n - 1)`.
+
+A chess knight has eight possible moves it can make, as illustrated below.
+Each move is two cells in a cardinal direction, then one cell in an orthogonal
+direction.
+
+Each time the knight is to move, it chooses one of eight possible moves
+uniformly at random (even if the piece would go off the chessboard) and moves
+there.
+
+The knight continues moving until it has made exactly `k` moves or has moved
+off the chessboard.
+
+Return the probability that the knight remains on the board after it has
+stopped moving.
+
+
+
+Sampled Condition Paths:
+[['Line 21: (dx, dy in dirs)', 'Line 24: (0 <= x < n and 0 <= y < n)', 'Line 21: (dx, dy in dirs)', 'Line 24: (0 <= x < n and 0 <= y < n)', 'Line 21: (dx, dy in dirs)'], [], ['Line 21: (dx, dy in dirs)', 'Line 21: (dx, dy in dirs)', 'Line 24: (0 <= x < n and 0 <= y < n)', 'Line 21: (dx, dy in dirs)', 'Line 24: (0 <= x < n and 0 <= y < n)']]
+
+Source File Path:
+selected_data/testeval_behavior_50/035_knightProbability.py
+
+Source Code:
+import math
+import itertools
+import bisect
+import collections
+import string
+import heapq
+import functools
+import sortedcontainers
+from typing import List, Dict, Tuple, Iterator
+
+class Solution:
+  def knightProbability(self, n: int, k: int, row: int, column: int) -> float:
+    dirs = ((1, 2), (2, 1), (2, -1), (1, -2), (-1, -2), (-2, -1), (-2, 1), (-1, 2))
+    dp = [[0] * n for _ in range(n)]
+    dp[row][column] = 1.0
+
+    for _ in range(k):
+      newDp = [[0] * n for _ in range(n)]
+      for i in range(n):
+        for j in range(n):
+          for dx, dy in dirs:
+            x = i + dx
+            y = j + dy
+            if 0 <= x < n and 0 <= y < n:
+              newDp[i][j] += dp[x][y]
+      dp = newDp
+
+    return sum(map(sum, dp)) / 8**k
+
+
+
+Prompt Mode: Baseline Prompting
+Generate pytest tests directly from the source code and problem description.

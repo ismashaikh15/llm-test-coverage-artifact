@@ -1,0 +1,70 @@
+Generate pytest unit tests for the following Python LeetCode-style solution.
+
+Important requirements:
+- Only output executable Python test code.
+- Do not include markdown or explanation.
+- Import the source file using importlib.util and pathlib.
+- Instantiate Solution().
+- The tests MUST call the target function: setZeroes
+- The tests MUST include real input/output assertions.
+- Do not only check that the function exists or is callable.
+- Try to cover the target lines: [21, 22, 27, 30, 33, 34]
+
+Dataset: TestEval Behaviour 50
+Task Title: Set Matrix Zeroes
+Target Function: setZeroes
+
+Problem Description:
+Given an `m x n` integer matrix `matrix`, if an element is `0`, set its entire
+row and column to `0`'s.
+
+You must do it in place.
+
+
+
+Sampled Condition Paths:
+[['Line 29: (shouldFillFirstRow)', 'Line 32: (shouldFillFirstCol)', 'Line 33: (row in matrix)', 'Line 33: (row in matrix)', 'Line 33: (row in matrix)'], ['Line 18: (i in range(1, m))', 'Line 19: (j in range(1, n))', 'Line 19: (j in range(1, n))', 'Line 24: (i in range(1, m))', 'Line 25: (j in range(1, n))'], ['Line 26: (matrix[i][0] == 0 or matrix[0][j] == 0)', 'Line 25: (j in range(1, n))', 'Line 26: (matrix[i][0] == 0 or matrix[0][j] == 0)', 'Line 24: (i in range(1, m))', 'Line 25: (j in range(1, n))'], ['Line 25: (j in range(1, n))', 'Line 25: (j in range(1, n))', 'Line 25: (j in range(1, n))', 'Line 26: (matrix[i][0] == 0 or matrix[0][j] == 0)', 'Line 29: (shouldFillFirstRow)']]
+
+Source File Path:
+selected_data/testeval_behavior_50/007_setZeroes.py
+
+Source Code:
+import math
+import itertools
+import bisect
+import collections
+import string
+import heapq
+import functools
+import sortedcontainers
+from typing import List, Dict, Tuple, Iterator
+
+class Solution:
+  def setZeroes(self, matrix: List[List[int]]) -> None:
+    m = len(matrix)
+    n = len(matrix[0])
+    shouldFillFirstRow = 0 in matrix[0]
+    shouldFillFirstCol = 0 in list(zip(*matrix))[0]
+
+    for i in range(1, m):
+      for j in range(1, n):
+        if matrix[i][j] == 0:
+          matrix[i][0] = 0
+          matrix[0][j] = 0
+
+    for i in range(1, m):
+      for j in range(1, n):
+        if matrix[i][0] == 0 or matrix[0][j] == 0:
+          matrix[i][j] = 0
+
+    if shouldFillFirstRow:
+      matrix[0] = [0] * n
+
+    if shouldFillFirstCol:
+      for row in matrix:
+        row[0] = 0
+
+
+
+Prompt Mode: Commit-Level Reasoning
+Treat the target lines and sampled condition paths as regression-sensitive code areas. Generate tests that specifically exercise these lines and branches, as if a developer commit changed this logic.

@@ -1,0 +1,70 @@
+Generate pytest unit tests for the following Python LeetCode-style solution.
+
+Important requirements:
+- Only output executable Python test code.
+- Do not include markdown or explanation.
+- Import the source file using importlib.util and pathlib.
+- Instantiate Solution().
+- The tests MUST call the target function: findNumberOfLIS
+- The tests MUST include real input/output assertions.
+- Do not only check that the function exists or is callable.
+- Try to cover the target lines: [21, 22, 23, 24, 25, 29, 30, 32]
+
+Dataset: TestEval Behaviour 50
+Task Title: Number of Longest Increasing Subsequence
+Target Function: findNumberOfLIS
+
+Problem Description:
+Given an integer array `nums`, return the number of longest increasing
+subsequences.
+
+Notice that the sequence has to be strictly increasing.
+
+
+
+Sampled Condition Paths:
+[['Line 21: (length[i] < length[j] + 1)', 'Line 19: (j in range(i))', 'Line 20: (nums[j] < num)', 'Line 21: (length[i] < length[j] + 1)', 'Line 18: (i, num in enumerate(nums))'], ['Line 19: (j in range(i))', 'Line 18: (i, num in enumerate(nums))', 'Line 19: (j in range(i))', 'Line 19: (j in range(i))', 'Line 19: (j in range(i))'], ['Line 18: (i, num in enumerate(nums))', 'Line 19: (j in range(i))', 'Line 19: (j in range(i))', 'Line 19: (j in range(i))', 'Line 18: (i, num in enumerate(nums))'], ['Line 21: (length[i] < length[j] + 1)', 'Line 18: (i, num in enumerate(nums))', 'Line 19: (j in range(i))', 'Line 20: (nums[j] < num)', 'Line 21: (length[i] < length[j] + 1)']]
+
+Source File Path:
+selected_data/testeval_behavior_50/032_findNumberOfLIS.py
+
+Source Code:
+import math
+import itertools
+import bisect
+import collections
+import string
+import heapq
+import functools
+import sortedcontainers
+from typing import List, Dict, Tuple, Iterator
+
+class Solution:
+  def findNumberOfLIS(self, nums: List[int]) -> int:
+    ans = 0
+    maxLength = 0
+    length = [1] * len(nums)
+    count = [1] * len(nums)
+
+    for i, num in enumerate(nums):
+      for j in range(i):
+        if nums[j] < num:
+          if length[i] < length[j] + 1:
+            length[i] = length[j] + 1
+            count[i] = count[j]
+          elif length[i] == length[j] + 1:
+            count[i] += count[j]
+
+    for i, l in enumerate(length):
+      if l > maxLength:
+        maxLength = l
+        ans = count[i]
+      elif l == maxLength:
+        ans += count[i]
+
+    return ans
+
+
+
+Prompt Mode: Baseline Prompting
+Generate pytest tests directly from the source code and problem description.

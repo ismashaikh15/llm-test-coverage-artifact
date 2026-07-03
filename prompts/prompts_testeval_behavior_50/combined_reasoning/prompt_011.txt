@@ -1,0 +1,70 @@
+Generate pytest unit tests for the following Python LeetCode-style solution.
+
+Important requirements:
+- Only output executable Python test code.
+- Do not include markdown or explanation.
+- Import the source file using importlib.util and pathlib.
+- Instantiate Solution().
+- The tests MUST call the target function: minCut
+- The tests MUST include real input/output assertions.
+- Do not only check that the function exists or is callable.
+- Try to cover the target lines: [27, 28, 32]
+
+Dataset: TestEval Behaviour 50
+Task Title: Palindrome Partitioning II
+Target Function: minCut
+
+Problem Description:
+Given a string `s`, partition `s` such that every substring of the partition
+is a palindrome.
+
+Return the minimum cuts needed for a palindrome partitioning of `s`.
+
+
+
+Sampled Condition Paths:
+[['Line 21: (j in range(l - 1, n))', 'Line 21: (j in range(l - 1, n))', 'Line 19: (l in range(2, n + 1))', 'Line 21: (j in range(l - 1, n))', 'Line 25: (i in range(n))'], ['Line 21: (j in range(l - 1, n))', 'Line 25: (i in range(n))', 'Line 26: (isPalindrome[0][i])', 'Line 25: (i in range(n))', 'Line 30: (j in range(i))'], ['Line 19: (l in range(2, n + 1))', 'Line 21: (j in range(l - 1, n))', 'Line 25: (i in range(n))', 'Line 26: (isPalindrome[0][i])', 'Line 25: (i in range(n))'], ['Line 15: (_ in range(n))', 'Line 25: (i in range(n))', 'Line 26: (isPalindrome[0][i])']]
+
+Source File Path:
+selected_data/testeval_behavior_50/011_minCut.py
+
+Source Code:
+import math
+import itertools
+import bisect
+import collections
+import string
+import heapq
+import functools
+import sortedcontainers
+from typing import List, Dict, Tuple, Iterator
+
+class Solution:
+  def minCut(self, s: str) -> int:
+    n = len(s)
+    isPalindrome=[]
+    for _ in range(n):
+      isPalindrome.append([True] * n)
+    dp = [n] * n
+
+    for l in range(2, n + 1):
+      i = 0
+      for j in range(l - 1, n):
+        isPalindrome[i][j] = s[i] == s[j] and isPalindrome[i + 1][j - 1]
+        i += 1
+
+    for i in range(n):
+      if isPalindrome[0][i]:
+        dp[i] = 0
+        continue
+
+      for j in range(i):
+        if isPalindrome[j + 1][i]:
+          dp[i] = min(dp[i], dp[j] + 1)
+
+    return dp[-1]
+
+
+
+Prompt Mode: Combined Reasoning
+Use both a behaviour-focused test plan and regression-sensitive reasoning. Generate tests that call the target function, check real outputs, and try to cover the target lines and sampled condition paths.

@@ -1,0 +1,72 @@
+Generate pytest unit tests for the following Python LeetCode-style solution.
+
+Important requirements:
+- Only output executable Python test code.
+- Do not include markdown or explanation.
+- Import the source file using importlib.util and pathlib.
+- Instantiate Solution().
+- The tests MUST call the target function: palindromePairs
+- The tests MUST include real input/output assertions.
+- Do not only check that the function exists or is callable.
+- Try to cover the target lines: [18, 24, 26]
+
+Dataset: TestEval Behaviour 50
+Task Title: Palindrome Pairs
+Target Function: palindromePairs
+
+Problem Description:
+You are given a 0-indexed array of unique strings `words`.
+
+A palindrome pair is a pair of integers `(i, j)` such that:
+
+* `0 <= i, j < words.length`,
+* `i != j`, and
+* `words[i] + words[j]` (the concatenation of the two strings) is a palindrome.
+
+Return an array of all the palindrome pairs of `words`.
+
+You must write an algorithm with `O(sum of words[i].length)` runtime
+complexity.
+
+
+
+Sampled Condition Paths:
+[['Line 20: (j in range(1, len(word) + 1))', 'Line 20: (j in range(1, len(word) + 1))', 'Line 23: (l in dict and dict[l] != i and r == r[::-1])', 'Line 16: (i, word in enumerate(words))', 'Line 20: (j in range(1, len(word) + 1))'], ['Line 20: (j in range(1, len(word) + 1))', 'Line 20: (j in range(1, len(word) + 1))', 'Line 20: (j in range(1, len(word) + 1))', 'Line 23: (l in dict and dict[l] != i and r == r[::-1])', 'Line 16: (i, word in enumerate(words))'], ['Line 16: (i, word in enumerate(words))', 'Line 17: ("" in dict and dict[""] != i and word == word[::-1])', 'Line 20: (j in range(1, len(word) + 1))', 'Line 25: (r in dict and dict[r] != i and l == l[::-1])', 'Line 16: (i, word in enumerate(words))']]
+
+Source File Path:
+selected_data/testeval_behavior_50/018_palindromePairs.py
+
+Source Code:
+import math
+import itertools
+import bisect
+import collections
+import string
+import heapq
+import functools
+import sortedcontainers
+from typing import List, Dict, Tuple, Iterator
+
+class Solution:
+  def palindromePairs(self, words: List[str]) -> List[List[int]]:
+    ans = []
+    dict = {word[::-1]: i for i, word in enumerate(words)}
+
+    for i, word in enumerate(words):
+      if "" in dict and dict[""] != i and word == word[::-1]:
+        ans.append([i, dict[""]])
+
+      for j in range(1, len(word) + 1):
+        l = word[:j]
+        r = word[j:]
+        if l in dict and dict[l] != i and r == r[::-1]:
+          ans.append([i, dict[l]])
+        if r in dict and dict[r] != i and l == l[::-1]:
+          ans.append([dict[r], i])
+
+    return ans
+
+
+
+Prompt Mode: Baseline Prompting
+Generate pytest tests directly from the source code and problem description.

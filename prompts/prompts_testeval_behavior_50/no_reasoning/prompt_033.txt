@@ -1,0 +1,87 @@
+Generate pytest unit tests for the following Python LeetCode-style solution.
+
+Important requirements:
+- Only output executable Python test code.
+- Do not include markdown or explanation.
+- Import the source file using importlib.util and pathlib.
+- Instantiate Solution().
+- The tests MUST call the target function: findRedundantConnection
+- The tests MUST include real input/output assertions.
+- Do not only check that the function exists or is callable.
+- Try to cover the target lines: [20, 22, 24, 26, 27, 32, 43]
+
+Dataset: TestEval Behaviour 50
+Task Title: Redundant Connection
+Target Function: findRedundantConnection
+
+Problem Description:
+In this problem, a tree is an undirected graph that is connected and has no
+cycles.
+
+You are given a graph that started as a tree with `n` nodes labeled from `1`
+to `n`, with one additional edge added. The added edge has two different
+vertices chosen from `1` to `n`, and was not an edge that already existed. The
+graph is represented as an array `edges` of length `n` where `edges[i] = [ai,
+bi]` indicates that there is an edge between nodes `ai` and `bi` in the graph.
+
+Return an edge that can be removed so that the resulting graph is a tree of
+`n` nodes. If there are multiple answers, return the answer that occurs last
+in the input.
+
+
+
+Sampled Condition Paths:
+[['Line 21: NOT (self.rank[i] < self.rank[j])', 'Line 23: NOT (self.rank[i] > self.rank[j])', 'Line 25: ', 'Line 40: (edge in edges)', 'Line 31: (self.id[u] != u)', 'Line 21: NOT (self.rank[i] < self.rank[j])', 'Line 23: (self.rank[i] > self.rank[j])', 'Line 40: (edge in edges)'], ['Line 21: NOT (self.rank[i] < self.rank[j])', 'Line 23: (self.rank[i] > self.rank[j])', 'Line 40: (edge in edges)', 'Line 31: (self.id[u] != u)', 'Line 19: (i == j)', 'Line 42: (not uf.unionByRank(u, v))'], ['Line 40: (edge in edges)', 'Line 31: (self.id[u] != u)', 'Line 21: NOT (self.rank[i] < self.rank[j])', 'Line 23: (self.rank[i] > self.rank[j])', 'Line 40: (edge in edges)', 'Line 31: (self.id[u] != u)']]
+
+Source File Path:
+selected_data/testeval_behavior_50/033_findRedundantConnection.py
+
+Source Code:
+import math
+import itertools
+import bisect
+import collections
+import string
+import heapq
+import functools
+import sortedcontainers
+from typing import List, Dict, Tuple, Iterator
+
+class UnionFind:
+  def __init__(self, n: int):
+    self.id = list(range(n))
+    self.rank = [0] * n
+
+  def unionByRank(self, u: int, v: int) -> bool:
+    i = self._find(u)
+    j = self._find(v)
+    if i == j:
+      return False
+    if self.rank[i] < self.rank[j]:
+      self.id[i] = j
+    elif self.rank[i] > self.rank[j]:
+      self.id[j] = i
+    else:
+      self.id[i] = j
+      self.rank[j] += 1
+    return True
+
+  def _find(self, u: int) -> int:
+    if self.id[u] != u:
+      self.id[u] = self._find(self.id[u])
+    return self.id[u]
+
+
+class Solution:
+  def findRedundantConnection(self, edges: List[List[int]]) -> List[int]:
+    uf = UnionFind(len(edges) + 1)
+
+    for edge in edges:
+      u, v = edge
+      if not uf.unionByRank(u, v):
+        return edge
+
+
+
+Prompt Mode: Baseline Prompting
+Generate pytest tests directly from the source code and problem description.

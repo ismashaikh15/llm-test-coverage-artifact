@@ -1,0 +1,102 @@
+Generate pytest unit tests for the following Python LeetCode-style solution.
+
+Important requirements:
+- Only output executable Python test code.
+- Do not include markdown or explanation.
+- Import the source file using importlib.util and pathlib.
+- Instantiate Solution().
+- The tests MUST call the target function: countRangeSum
+- The tests MUST include real input/output assertions.
+- Do not only check that the function exists or is callable.
+- Try to cover the target lines: [22, 47, 48, 49, 51, 52, 53]
+
+Dataset: TestEval Behaviour 50
+Task Title: Count of Range Sum
+Target Function: countRangeSum
+
+Problem Description:
+Given an integer array `nums` and two integers `lower` and `upper`, return the
+number of range sums that lie in `[lower, upper]` inclusive.
+
+Range sum `S(i, j)` is defined as the sum of the elements in `nums` between
+indices `i` and `j` inclusive, where `i <= j`.
+
+
+
+Sampled Condition Paths:
+[['Line 36: (hi <= r and prefix[hi] - prefix[i] <= upper)', 'Line 45: (i <= m and j <= r)', 'Line 46: NOT (prefix[i] < prefix[j])', 'Line 50: ', 'Line 55: (i <= m)', 'Line 33: (i in range(l, m + 1))'], ['Line 21: (l >= r)', 'Line 33: (i in range(l, m + 1))', 'Line 36: (hi <= r and prefix[hi] - prefix[i] <= upper)', 'Line 45: (i <= m and j <= r)', 'Line 46: NOT (prefix[i] < prefix[j])', 'Line 50: ']]
+
+Source File Path:
+selected_data/testeval_behavior_50/016_countRangeSum.py
+
+Source Code:
+import math
+import itertools
+import bisect
+import collections
+import string
+import heapq
+import functools
+import sortedcontainers
+from typing import List, Dict, Tuple, Iterator
+
+class Solution:
+  def countRangeSum(self, nums: List[int], lower: int, upper: int) -> int:
+    n = len(nums)
+    self.ans = 0
+    prefix = [0] + list(itertools.accumulate(nums))
+
+    self._mergeSort(prefix, 0, n, lower, upper)
+    return self.ans
+
+  def _mergeSort(self, prefix: List[int], l: int, r: int, lower: int, upper: int) -> None:
+    if l >= r:
+      return
+
+    m = (l + r) // 2
+    self._mergeSort(prefix, l, m, lower, upper)
+    self._mergeSort(prefix, m + 1, r, lower, upper)
+    self._merge(prefix, l, m, r, lower, upper)
+
+  def _merge(self, prefix: List[int], l: int, m: int, r: int, lower: int, upper: int) -> None:
+    lo = m + 1
+    hi = m + 1
+
+    for i in range(l, m + 1):
+      while lo <= r and prefix[lo] - prefix[i] < lower:
+        lo += 1
+      while hi <= r and prefix[hi] - prefix[i] <= upper:
+        hi += 1
+      self.ans += hi - lo
+
+    sorted = [0] * (r - l + 1)
+    k = 0
+    i = l
+    j = m + 1
+
+    while i <= m and j <= r:
+      if prefix[i] < prefix[j]:
+        sorted[k] = prefix[i]
+        k += 1
+        i += 1
+      else:
+        sorted[k] = prefix[j]
+        k += 1
+        j += 1
+
+    while i <= m:
+      sorted[k] = prefix[i]
+      k += 1
+      i += 1
+
+    while j <= r:
+      sorted[k] = prefix[j]
+      k += 1
+      j += 1
+
+    prefix[l:l + len(sorted)] = sorted
+
+
+
+Prompt Mode: Combined Reasoning
+Use both a behaviour-focused test plan and regression-sensitive reasoning. Generate tests that call the target function, check real outputs, and try to cover the target lines and sampled condition paths.

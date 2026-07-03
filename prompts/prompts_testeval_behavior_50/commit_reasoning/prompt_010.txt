@@ -1,0 +1,82 @@
+Generate pytest unit tests for the following Python LeetCode-style solution.
+
+Important requirements:
+- Only output executable Python test code.
+- Do not include markdown or explanation.
+- Import the source file using importlib.util and pathlib.
+- Instantiate Solution().
+- The tests MUST call the target function: solve
+- The tests MUST include real input/output assertions.
+- Do not only check that the function exists or is callable.
+- Try to cover the target lines: [14, 24, 25, 26, 34, 36, 43, 45]
+
+Dataset: TestEval Behaviour 50
+Task Title: Surrounded Regions
+Target Function: solve
+
+Problem Description:
+Given an `m x n` matrix `board` containing `'X'` and `'O'`, capture all
+regions that are 4-directionally surrounded by `'X'`.
+
+A region is captured by flipping all `'O'`s into `'X'`s in that surrounded
+region.
+
+
+
+Sampled Condition Paths:
+[['Line 22: (j in range(n))', 'Line 23: (i * j == 0 or i == m - 1 or j == n - 1)', 'Line 21: (i in range(m))', 'Line 22: (j in range(n))', 'Line 23: (i * j == 0 or i == m - 1 or j == n - 1)'], ['Line 22: (j in range(n))', 'Line 23: (i * j == 0 or i == m - 1 or j == n - 1)', 'Line 40: (row in board)', 'Line 41: (i, c in enumerate(row))', "Line 42: NOT (c == '*')", 'Line 44: '], ['Line 22: (j in range(n))', 'Line 23: (i * j == 0 or i == m - 1 or j == n - 1)', 'Line 22: (j in range(n))', 'Line 23: (i * j == 0 or i == m - 1 or j == n - 1)', 'Line 22: (j in range(n))']]
+
+Source File Path:
+selected_data/testeval_behavior_50/010_solve.py
+
+Source Code:
+import math
+import itertools
+import bisect
+import collections
+import string
+import heapq
+import functools
+import sortedcontainers
+from typing import List, Dict, Tuple, Iterator
+
+class Solution:
+  def solve(self, board: List[List[str]]) -> None:
+    if not board:
+      return
+
+    dirs = ((0, 1), (1, 0), (0, -1), (-1, 0))
+    m = len(board)
+    n = len(board[0])
+    q = collections.deque()
+
+    for i in range(m):
+      for j in range(n):
+        if i * j == 0 or i == m - 1 or j == n - 1:
+          if board[i][j] == 'O':
+            q.append((i, j))
+            board[i][j] = '*'
+
+    while q:
+      i, j = q.popleft()
+      for dx, dy in dirs:
+        x = i + dx
+        y = j + dy
+        if x < 0 or x == m or y < 0 or y == n:
+          continue
+        if board[x][y] != 'O':
+          continue
+        q.append((x, y))
+        board[x][y] = '*'
+
+    for row in board:
+      for i, c in enumerate(row):
+        if c == '*':
+          row[i] = 'O'
+        else:
+          row[i] = 'X'
+
+
+
+Prompt Mode: Commit-Level Reasoning
+Treat the target lines and sampled condition paths as regression-sensitive code areas. Generate tests that specifically exercise these lines and branches, as if a developer commit changed this logic.

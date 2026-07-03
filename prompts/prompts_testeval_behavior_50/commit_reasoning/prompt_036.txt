@@ -1,0 +1,84 @@
+Generate pytest unit tests for the following Python LeetCode-style solution.
+
+Important requirements:
+- Only output executable Python test code.
+- Do not include markdown or explanation.
+- Import the source file using importlib.util and pathlib.
+- Instantiate Solution().
+- The tests MUST call the target function: maxSumOfThreeSubarrays
+- The tests MUST include real input/output assertions.
+- Do not only check that the function exists or is callable.
+- Try to cover the target lines: [22, 24, 29, 35, 42, 43, 44]
+
+Dataset: TestEval Behaviour 50
+Task Title: Maximum Sum of 3 Non-Overlapping Subarrays
+Target Function: maxSumOfThreeSubarrays
+
+Problem Description:
+Given an integer array `nums` and an integer `k`, find three non-overlapping
+subarrays of length `k` with maximum sum and return them.
+
+Return the result as a list of indices representing the starting position of
+each interval (0-indexed). If there are multiple answers, return the
+lexicographically smallest one.
+
+
+
+Sampled Condition Paths:
+[['Line 34: (sums[i] >= sums[maxIndex])', 'Line 33: (i in range(n - 1, -1, -1))', 'Line 33: (i in range(n - 1, -1, -1))', 'Line 33: (i in range(n - 1, -1, -1))', 'Line 33: (i in range(n - 1, -1, -1))'], ['Line 34: (sums[i] >= sums[maxIndex])', 'Line 40: (i in range(k, n - k))', 'Line 41: (ans[0] == -1 or sums[ans[0]] + sums[ans[1]] + sums[ans[2]] < sums[l[i - k]] + sums[i] + sums[r[i + k]])', 'Line 40: (i in range(k, n - k))', 'Line 40: (i in range(k, n - k))'], ['Line 19: (i, num in enumerate(nums))', 'Line 21: (i >= k)', 'Line 23: (i >= k - 1)', 'Line 27: (i in range(n))', 'Line 27: (i in range(n))'], ['Line 23: (i >= k - 1)', 'Line 19: (i, num in enumerate(nums))', 'Line 21: (i >= k)', 'Line 23: (i >= k - 1)', 'Line 19: (i, num in enumerate(nums))']]
+
+Source File Path:
+selected_data/testeval_behavior_50/036_maxSumOfThreeSubarrays.py
+
+Source Code:
+import math
+import itertools
+import bisect
+import collections
+import string
+import heapq
+import functools
+import sortedcontainers
+from typing import List, Dict, Tuple, Iterator
+
+class Solution:
+  def maxSumOfThreeSubarrays(self, nums: List[int], k: int) -> List[int]:
+    n = len(nums) - k + 1
+    sums = [0] * n
+    l = [0] * n
+    r = [0] * n
+
+    summ = 0
+    for i, num in enumerate(nums):
+      summ += num
+      if i >= k:
+        summ -= nums[i - k]
+      if i >= k - 1:
+        sums[i - k + 1] = summ
+
+    maxIndex = 0
+    for i in range(n):
+      if sums[i] > sums[maxIndex]:
+        maxIndex = i
+      l[i] = maxIndex
+
+    maxIndex = n - 1
+    for i in range(n - 1, -1, -1):
+      if sums[i] >= sums[maxIndex]:
+        maxIndex = i
+      r[i] = maxIndex
+
+    ans = [-1, -1, -1]
+
+    for i in range(k, n - k):
+      if ans[0] == -1 or sums[ans[0]] + sums[ans[1]] + sums[ans[2]] < sums[l[i - k]] + sums[i] + sums[r[i + k]]:
+        ans[0] = l[i - k]
+        ans[1] = i
+        ans[2] = r[i + k]
+
+    return ans
+
+
+
+Prompt Mode: Commit-Level Reasoning
+Treat the target lines and sampled condition paths as regression-sensitive code areas. Generate tests that specifically exercise these lines and branches, as if a developer commit changed this logic.
